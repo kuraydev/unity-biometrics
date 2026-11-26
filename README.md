@@ -222,6 +222,8 @@ stub.SetKeyStatus("com.example.app.quickUnlock", EnrollmentKeyStatus.Invalidated
 
 Package Manager → Biometrics → Samples → **Biometrics Demo** → Import. Add the `BiometricsDemo` component to any GameObject and enter Play Mode or build to a device. It checks availability, authenticates (with toggles for weak biometrics and the device passcode), and creates, checks, uses and deletes an enrollment-bound key.
 
+A full Unity project that builds to a device with no setup lives in [`Example~`](Example~/README.md).
+
 ## Testing on devices
 
 - **iOS Simulator**: Features → Face ID → Enrolled, then Matching / Non-matching Face during a prompt. Toggle Enrolled off and on to invalidate a key. The app must be code signed for the Keychain to work.

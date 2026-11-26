@@ -68,6 +68,15 @@ namespace UnityEngine
     {
     }
 
+    public sealed class GameObject : Object
+    {
+        public GameObject(string name)
+        {
+        }
+
+        public T AddComponent<T>() where T : Component, new() => new T();
+    }
+
     public static class Debug
     {
         public static void Log(object message)

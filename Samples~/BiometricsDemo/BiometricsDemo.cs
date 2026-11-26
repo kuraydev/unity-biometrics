@@ -20,9 +20,10 @@ public sealed class BiometricsDemo : MonoBehaviour
 
     void OnGUI()
     {
-        var scale = Mathf.Max(1f, Screen.dpi / 160f);
+        var shortSide = Screen.width < Screen.height ? Screen.width : Screen.height;
+        var scale = Mathf.Max(1f, shortSide / 400f);
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-        GUILayout.BeginArea(new Rect(16, 16, Screen.width / scale - 32, Screen.height / scale - 32));
+        GUILayout.BeginArea(new Rect(16, 40, Screen.width / scale - 32, Screen.height / scale - 56));
         GUI.enabled = !busy;
         if (GUILayout.Button("Check availability")) Run(CheckAvailability());
         prompt.Strength = GUILayout.Toggle(prompt.Strength == BiometricStrength.Weak, "Allow weak biometrics (Android)")

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  companyName: kuraydev
+  productName: Biometrics Example
+  defaultScreenOrientation: 0
+  applicationIdentifier:
+    Android: com.kuraydev.biometricsexample
+    iPhone: com.kuraydev.biometricsexample
+  buildNumber:
+    iPhone: 1
+  AndroidBundleVersionCode: 1
+  AndroidMinSdkVersion: 23
+  AndroidTargetSdkVersion: 0
+  AndroidTargetArchitectures: 2
+  scriptingBackend:
+    Android: 1
+    iPhone: 1
+  iOSTargetOSVersionString: 13.0
+  bundleVersion: 1.0
