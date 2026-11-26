@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "displayName": "Biometrics",
   "description": "Face ID, Touch ID, Optic ID and Android BiometricPrompt for Unity. Availability checks, authentication with typed results that never throw, a timeout guard, optional device passcode and weak biometrics, and enrollment-bound keys that detect when a face or fingerprint is added.",
-  "unity": "2022.3",
+  "unity": "6000.0",
   "documentationUrl": "https://github.com/kuraydev/unity-biometrics#readme",
   "changelogUrl": "https://github.com/kuraydev/unity-biometrics/blob/main/CHANGELOG.md",
   "licensesUrl": "https://github.com/kuraydev/unity-biometrics/blob/main/LICENSE",

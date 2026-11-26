@@ -46,8 +46,8 @@ for module in ("com.unity.modules.imgui", "com.unity.modules.androidjni"):
     if module not in dependencies:
         errors.append("manifest missing " + module)
 
-if not re.match(r"^m_EditorVersion: 2022\.3\.\d+f\d+\n", read("ProjectSettings/ProjectVersion.txt")):
-    errors.append("ProjectVersion.txt must name a 2022.3 editor")
+if not re.match(r"^m_EditorVersion: 6000\.\d+\.\d+f\d+\n", read("ProjectSettings/ProjectVersion.txt")):
+    errors.append("ProjectVersion.txt must name a Unity 6 editor")
 
 settings = read("ProjectSettings/ProjectSettings.asset")
 check_yaml_text("ProjectSettings/ProjectSettings.asset", settings)

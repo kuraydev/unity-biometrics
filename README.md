@@ -25,7 +25,7 @@ Or in `Packages/manifest.json`:
 
 | Requirement | Version |
 | --- | --- |
-| Unity | 2022.3 LTS or Unity 6 (6000.x) |
+| Unity | Unity 6 (6000.0) or newer |
 | iOS | 13+ (Unity minimum) |
 | Android | API 22+ to build, API 23+ for biometrics |
 
@@ -236,7 +236,7 @@ The package's own checks run with `bash Tools~/verify.sh`:
 - package layout: every asset and folder has a `.meta` with a stable, unique GUID,
 - the iOS plugin compiles and links for device and simulator, and exports every entry point the C# side imports,
 - the C# code compiles for iOS and Android against small Unity API stubs, and the NUnit tests in `Tests/Editor` pass on .NET,
-- the Android library builds with AGP 8.3 (Unity 6) and AGP 7.4 (Unity 2022.3), and its JUnit tests pass.
+- the Android library builds with AGP 8.3 (Unity 6) and AGP 7.4, and its JUnit tests pass.
 
 `Tools~/package_check.py --write` creates `.meta` files for new assets. In a Unity project, the tests in `Tests/Editor` also run in the Test Runner once the package is listed under `testables`.
 
