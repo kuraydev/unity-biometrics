@@ -1,5 +1,240 @@
-# unity-biometric-gate
+# unity-biometrics
 
-Face ID, Touch ID and fingerprint as an opt-in parent shortcut for a kids' app parental gate, for Unity on iOS and Android. Companion to [react-native-biometric-gate](https://github.com/kuraydev/react-native-biometric-gate).
+Face ID, Touch ID, Optic ID and Android `BiometricPrompt` for Unity, as a Unity Package Manager package.
 
-Work in progress.
+- **Availability**: is a biometric there, which kind, and if not, why.
+- **Authenticate**: one prompt with a typed result. Strong biometrics only by default; weak biometrics (Android) and the device passcode / PIN are opt-in.
+- **Enrollment-bound keys**: create a key under a name you choose (needs one successful scan), check that it is still valid, delete it. Adding a face or fingerprint in Settings invalidates it.
+- **Never throws**: every call resolves a typed result. A prompt that never answers resolves `Error` after a timeout and is dismissed.
+- **Main thread**: results are delivered on the Unity main thread.
+- **Editor stub**: in the Editor and on other platforms a configurable stub answers, so you can build flows without a device.
+
+## Install
+
+Package Manager → **+** → **Add package from git URL**:
+
+```
+https://github.com/kuraydev/unity-biometrics.git
+```
+
+Or in `Packages/manifest.json`:
+
+```json
+"com.kuraydev.biometrics": "https://github.com/kuraydev/unity-biometrics.git#v0.1.0"
+```
+
+| Requirement | Version |
+| --- | --- |
+| Unity | 2022.3 LTS or Unity 6 (6000.x) |
+| iOS | 13+ (Unity minimum) |
+| Android | API 22+ to build, API 23+ for biometrics |
+
+## Setup
+
+### iOS
+
+Nothing to do for a regular Unity iOS build. A post-process step adds `NSFaceIDUsageDescription` to the generated `Info.plist` when it is missing (iOS terminates the app the first time Face ID is evaluated without it).
+
+To change the text, create **Assets → Create → Kuraydev → Biometrics Settings** and edit *Face ID Usage Description*, or untick *Add Face ID Usage Description* to manage the key yourself.
+
+The plugin is `Plugins/iOS/KDBiometrics.mm`, compiled with ARC and linked against `LocalAuthentication` and `Security` through its import settings.
+
+**Unity as a Library**: when Unity is embedded in another iOS app, the host app's `Info.plist` is the one iOS reads. The post-process step only edits Unity's generated project, so add `NSFaceIDUsageDescription` to the host app yourself.
+
+### Android
+
+Nothing to configure. The package ships an Android library (`Plugins/Android/KuraydevBiometrics.androidlib`) that declares:
+
+- the `android.permission.USE_BIOMETRIC` permission,
+- the `androidx.biometric:biometric:1.1.0` dependency,
+- a transparent `com.kuraydev.biometrics.BiometricsActivity` that hosts the prompt.
+
+The prompt runs in that helper activity, so the current activity does not need to be a `FragmentActivity`. It works with `UnityPlayerActivity`, `UnityPlayerGameActivity`, and with Unity embedded in another Android app. A Gradle post-process step adds `android.useAndroidX=true` to `gradle.properties` when it is missing.
+
+## Quick start
+
+```csharp
+using Kuraydev.Biometrics;
+
+var availability = await Biometrics.GetAvailabilityAsync();
+if (!availability.Available)
+{
+    Debug.Log($"No biometrics: {availability.Reason}");
+    return;
+}
+
+var result = await Biometrics.AuthenticateAsync(new AuthenticateOptions
+{
+    Title = "Confirm it's you",
+    Subtitle = "Unlock your saved settings",
+    FallbackLabel = "Use password",
+});
+
+if (result.Success) Unlock();
+else if (result.Reason == BiometricFailureReason.Fallback) ShowPasswordScreen();
+```
+
+## API
+
+All members are on the static `Biometrics` class (namespace `Kuraydev.Biometrics`). `Biometrics.Default` is the underlying `BiometricsClient`; every method below exists on it too.
+
+```csharp
+Task<Availability> GetAvailabilityAsync(BiometricStrength strength = BiometricStrength.Strong);
+Task<BiometricResult> AuthenticateAsync(AuthenticateOptions options);
+Task<BiometricResult> CreateEnrollmentKeyAsync(string keyName, AuthenticateOptions options);
+Task<EnrollmentKeyStatus> GetEnrollmentKeyStatusAsync(string keyName);
+Task DeleteEnrollmentKeyAsync(string keyName);
+void Cancel();
+void SetNative(IBiometricsNative native);
+```
+
+None of the tasks fault. Await them from Unity code and the continuation runs on the main thread.
+
+### `Availability`
+
+| Member | Type | Notes |
+| --- | --- | --- |
+| `Available` | `bool` | |
+| `BiometryType` | `BiometryType` | `FaceID`, `TouchID`, `OpticID`, `Fingerprint`, `Face`, `Iris`, `Multiple`, `None` |
+| `Reason` | `AvailabilityReason?` | Set only when `Available` is `false` |
+
+| `AvailabilityReason` | Meaning |
+| --- | --- |
+| `NotEnrolled` | Hardware is there, nothing enrolled (or no passcode set on iOS) |
+| `NoHardware` | No biometric hardware |
+| `Lockout` | Too many failed attempts (iOS reports this here) |
+| `WeakOnly` | Android: only Class 2 (weak) biometrics while `Strong` was asked for |
+| `Unknown` | Anything else, including Face ID denied for the app in Settings |
+
+On Android `BiometryType` comes from the device's hardware features; `Multiple` means more than one is present, not that all of them are strong. `strength` is ignored on iOS.
+
+### `AuthenticateOptions`
+
+| Field | Default | iOS | Android |
+| --- | --- | --- | --- |
+| `Title` | required | `localizedReason` (with `Subtitle` on a second line) | Prompt title |
+| `Subtitle` | `""` | Second line of the reason | Prompt subtitle |
+| `FallbackLabel` | `""` | `localizedFallbackTitle`; empty hides the button | Negative button (`"Cancel"` when empty) |
+| `CancelLabel` | `""` | `localizedCancelTitle` | Ignored |
+| `TimeoutMs` | `60000` | Timeout guard | Timeout guard |
+| `Strength` | `Strong` | Ignored | `BIOMETRIC_STRONG` or `BIOMETRIC_WEAK` |
+| `AllowDeviceCredential` | `false` | `deviceOwnerAuthentication` instead of `...WithBiometrics` | adds `DEVICE_CREDENTIAL`, no negative button |
+| `EnrollmentKey` | `""` | Bind the prompt to an enrollment key | Bind the prompt to an enrollment key |
+
+`TimeoutMs` of `0` or less means the default. When `AllowDeviceCredential` is on, tapping the fallback opens the system passcode screen instead of returning `Fallback`. `EnrollmentKey` requires `Strength = Strong` and `AllowDeviceCredential = false`.
+
+### `BiometricResult`
+
+| Member | Type |
+| --- | --- |
+| `Success` | `bool` |
+| `Reason` | `BiometricFailureReason?`, set when `Success` is `false` |
+| `Message` | `string`, a platform diagnostic; do not branch on it or show it to users |
+
+| `BiometricFailureReason` | When |
+| --- | --- |
+| `Cancelled` | The user or system dismissed the prompt, the app went to the background, `Cancel()` was called, or the key was deleted while its prompt was open |
+| `Fallback` | The user tapped `FallbackLabel` |
+| `Lockout` | Too many failed attempts (temporary or permanent) |
+| `Invalidated` | The enrollment key no longer matches the enrolled biometrics; it has been deleted |
+| `Unavailable` | No hardware, nothing enrolled, the requested authenticators are not supported, Face ID denied for the app |
+| `KeyMissing` | `EnrollmentKey` names a key that does not exist |
+| `Error` | Invalid options, a second prompt while one is open, the timeout guard fired, anything unexpected |
+
+Only one prompt can be open at a time; a second call resolves `Error`.
+
+### Enrollment-bound keys
+
+A key snapshots the biometric enrollment at the time it was created. It stays valid until a face or fingerprint is added or removed, then reports `Invalidated` once and is deleted.
+
+```csharp
+const string Key = "com.example.app.quickUnlock";
+
+var created = await Biometrics.CreateEnrollmentKeyAsync(Key, new AuthenticateOptions { Title = "Turn on quick unlock" });
+
+var status = await Biometrics.GetEnrollmentKeyStatusAsync(Key);
+
+var result = await Biometrics.AuthenticateAsync(new AuthenticateOptions { Title = "Quick unlock", EnrollmentKey = Key });
+
+await Biometrics.DeleteEnrollmentKeyAsync(Key);
+```
+
+| `EnrollmentKeyStatus` | Meaning |
+| --- | --- |
+| `Valid` | The key exists and enrollment has not changed |
+| `Missing` | No key with this name (a half-present state is cleaned up and reported as missing) |
+| `Invalidated` | Enrollment changed; the key was deleted by this call |
+| `Unavailable` | It cannot be checked right now (for example the iOS Keychain is locked) or the name is invalid |
+
+- `CreateEnrollmentKeyAsync` shows one strong-biometric prompt. On success it stores the snapshot; on failure or cancel an existing key with the same name is kept.
+- `GetEnrollmentKeyStatusAsync` never shows a prompt.
+- `AuthenticateAsync` with `EnrollmentKey` checks the key before the prompt and again after it, and resolves `Invalidated` if enrollment changed.
+- `DeleteEnrollmentKeyAsync` cancels a prompt that is open for the same key. A create that is still in flight for that key cannot store its key afterwards. If the timeout guard fires during a create, a success that still arrives later is rolled back.
+
+Key names must be non-empty, at most 128 characters, without leading or trailing whitespace and without `/` or `\`. Use a reverse-DNS name you own.
+
+How a key is stored:
+
+| | iOS | Android |
+| --- | --- | --- |
+| Snapshot | `evaluatedPolicyDomainState` in a Keychain generic password, service = key name, account = `policyDomainState`, `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` | AES-256-GCM key in `AndroidKeyStore`, alias = `<key name>.key.<uuid>`, `setUserAuthenticationRequired(true)`, `setInvalidatedByBiometricEnrollment(true)`, `AUTH_BIOMETRIC_STRONG` on API 30+ |
+| Enabled flag | `NSUserDefaults` bool `<key name>.enabled` | `SharedPreferences` file `<key name>`, bool `enabled`, string `keyAlias` |
+
+The `NSUserDefaults` flag sits next to the Keychain item because the Keychain survives app deletion and `NSUserDefaults` does not, so a reinstall starts without the key. On Android, a key-bound success is only reported after the cipher unlocked by the prompt actually encrypts.
+
+### Sharing state with react-native-biometric-gate
+
+An app that embeds Unity inside a React Native host can share one key between this package and [react-native-biometric-gate](https://github.com/kuraydev/react-native-biometric-gate). That library stores its state with the layout above under the fixed name `com.kuraydev.biometricgate`:
+
+| Platform | react-native-biometric-gate storage |
+| --- | --- |
+| iOS | Keychain service `com.kuraydev.biometricgate`, account `policyDomainState`; `NSUserDefaults` key `com.kuraydev.biometricgate.enabled` |
+| Android | `SharedPreferences` file `com.kuraydev.biometricgate`, keys `enabled` and `keyAlias`; Keystore alias prefix `com.kuraydev.biometricgate.key.` |
+
+So pass `"com.kuraydev.biometricgate"` as the key name to opt in:
+
+- `GetEnrollmentKeyStatusAsync("com.kuraydev.biometricgate")` is `Valid` exactly when the React Native `isEnabled()` is `true`.
+- `CreateEnrollmentKeyAsync` / `DeleteEnrollmentKeyAsync` with that name are the React Native `enable()` / `disable()`.
+- `AuthenticateAsync` with `EnrollmentKey = "com.kuraydev.biometricgate"` is the React Native `authenticate()`; `KeyMissing` corresponds to its `notEnabled`.
+
+Any other key name keeps the two libraries independent. The native code is namespaced (`com.kuraydev.biometrics` Java package, `KDBiometrics` Objective-C class and `KDBiometrics_*` C symbols), so both libraries can be linked into the same app.
+
+## Editor and unsupported platforms
+
+In the Editor and on platforms other than iOS and Android, `Biometrics` uses `StubBiometricsNative`. By default it reports Face ID as available and every prompt succeeds. Configure it to try other paths:
+
+```csharp
+var stub = new StubBiometricsNative
+{
+    Availability = new NativeAvailability(false, "none", "notEnrolled"),
+    NextResult = new NativeResult(false, "fallback", null),
+};
+Biometrics.SetNative(stub);
+stub.SetKeyStatus("com.example.app.quickUnlock", EnrollmentKeyStatus.Invalidated);
+```
+
+`NeverAnswers = true` holds every prompt open (to try the timeout guard and `Cancel()`); `CompletePending(...)` answers it later. Implement `IBiometricsNative` yourself to plug in any other backend, or build a `BiometricsClient` directly for tests.
+
+## Sample
+
+Package Manager → Biometrics → Samples → **Biometrics Demo** → Import. Add the `BiometricsDemo` component to any GameObject and enter Play Mode or build to a device. It checks availability, authenticates (with toggles for weak biometrics and the device passcode), and creates, checks, uses and deletes an enrollment-bound key.
+
+## Testing on devices
+
+- **iOS Simulator**: Features → Face ID → Enrolled, then Matching / Non-matching Face during a prompt. Toggle Enrolled off and on to invalidate a key. The app must be code signed for the Keychain to work.
+- **Android emulator**: set a PIN, add a fingerprint in Settings, then `adb -e emu finger touch 1` during a prompt. Add a second fingerprint to invalidate a key.
+
+## Development
+
+The package's own checks run with `bash Tools~/verify.sh`:
+
+- package layout: every asset and folder has a `.meta` with a stable, unique GUID,
+- the iOS plugin compiles and links for device and simulator, and exports every entry point the C# side imports,
+- the C# code compiles for iOS and Android against small Unity API stubs, and the NUnit tests in `Tests/Editor` pass on .NET,
+- the Android library builds with AGP 8.3 (Unity 6) and AGP 7.4 (Unity 2022.3), and its JUnit tests pass.
+
+`Tools~/package_check.py --write` creates `.meta` files for new assets. In a Unity project, the tests in `Tests/Editor` also run in the Test Runner once the package is listed under `testables`.
+
+## License
+
+MIT © [FreakyCoder](https://github.com/kuraydev)

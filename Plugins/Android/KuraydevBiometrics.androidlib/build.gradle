@@ -1,0 +1,34 @@
+apply plugin: "com.android.library"
+
+def unityInt(name, fallback) {
+  def value = project.findProperty(name)
+  return value == null ? fallback : value.toString().toInteger()
+}
+
+android {
+  namespace "com.kuraydev.biometrics"
+  compileSdkVersion unityInt("unity.compileSdkVersion", 34)
+
+  defaultConfig {
+    minSdkVersion 22
+    consumerProguardFiles "proguard-rules.pro"
+  }
+
+  sourceSets {
+    main {
+      manifest.srcFile "AndroidManifest.xml"
+      java.srcDirs = ["src/main/java"]
+      res.srcDirs = ["res"]
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_11
+    targetCompatibility JavaVersion.VERSION_11
+  }
+}
+
+dependencies {
+  implementation "androidx.biometric:biometric:1.1.0"
+  implementation "androidx.appcompat:appcompat:1.2.0"
+}

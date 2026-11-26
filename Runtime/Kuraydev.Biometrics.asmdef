@@ -1,0 +1,14 @@
+{
+    "name": "Kuraydev.Biometrics",
+    "rootNamespace": "Kuraydev.Biometrics",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

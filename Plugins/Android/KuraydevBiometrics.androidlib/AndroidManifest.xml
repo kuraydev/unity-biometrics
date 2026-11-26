@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+  <application>
+    <activity
+      android:name="com.kuraydev.biometrics.BiometricsActivity"
+      android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:theme="@style/KuraydevBiometrics.Translucent" />
+  </application>
+
+</manifest>

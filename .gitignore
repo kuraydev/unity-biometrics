@@ -11,3 +11,6 @@
 *.sln
 .idea/
 .vs/
+.build/
+.vm-results/
+!Tests~/dotnet/*.csproj

@@ -1,0 +1,35 @@
+buildscript {
+  def agp = project.findProperty("agpVersion") ?: "8.3.2"
+  repositories {
+    google()
+    mavenCentral()
+  }
+  dependencies {
+    classpath "com.android.tools.build:gradle:${agp}"
+  }
+}
+
+def agpVersion = project.findProperty("agpVersion") ?: "8.3.2"
+def outputRoot = file("${rootDir}/../../.build/android/agp-${agpVersion}")
+
+allprojects {
+  buildDir = file("${outputRoot}/${project.name}")
+}
+
+project(":biometrics") {
+  plugins.withId("com.android.library") {
+    android {
+      sourceSets {
+        test {
+          java.srcDirs += [rootProject.file("src/test/java")]
+        }
+      }
+      testOptions {
+        unitTests.returnDefaultValues = true
+      }
+    }
+    dependencies {
+      testImplementation "junit:junit:4.13.2"
+    }
+  }
+}

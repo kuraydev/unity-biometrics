@@ -1,0 +1,3 @@
+-keep class com.kuraydev.biometrics.Biometrics { public *; }
+-keep interface com.kuraydev.biometrics.BiometricsCallback { *; }
+-keep class com.kuraydev.biometrics.BiometricsActivity

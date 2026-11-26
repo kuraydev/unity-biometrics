@@ -1,0 +1,3 @@
+{
+  "verify": "bash Tools~/verify.sh"
+}

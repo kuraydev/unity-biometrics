@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Kuraydev.Biometrics.Platform.$(UnityPlatform)</AssemblyName>
+    <DefineConstants>$(DefineConstants);$(UnityPlatform)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(PackageRoot)Runtime/**/*.cs" />
+    <Compile Include="$(PackageRoot)Editor/**/*.cs" />
+    <Compile Include="Stubs/*.cs" />
+  </ItemGroup>
+</Project>

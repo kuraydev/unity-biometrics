@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <PackageRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</PackageRoot>
+    <BuildRoot>$(PackageRoot).build/dotnet/</BuildRoot>
+    <BaseIntermediateOutputPath>$(BuildRoot)obj/$(MSBuildProjectName)$(UnityPlatform)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(BuildRoot)bin/$(MSBuildProjectName)$(UnityPlatform)/</BaseOutputPath>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+</Project>
