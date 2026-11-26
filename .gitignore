@@ -13,4 +13,5 @@
 .vs/
 .build/
 .vm-results/
+.vm-test.json
 !Tests~/dotnet/*.csproj

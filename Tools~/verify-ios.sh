@@ -14,7 +14,7 @@ compile() {
   sysroot="$(xcrun --sdk "$sdk" --show-sdk-path)"
   xcrun --sdk "$sdk" clang++ -x objective-c++ -std=c++17 -fobjc-arc -fmodules \
     -target "$target" -isysroot "$sysroot" \
-    -Wall -Wextra -Werror -Wno-unused-parameter -Wunguarded-availability-new \
+    -Wall -Wextra -Werror -Wno-unused-parameter -Wno-#warnings -Wunguarded-availability-new \
     -c "$SOURCE" -o "$OUT/$name.o"
   xcrun --sdk "$sdk" clang++ -dynamiclib -target "$target" -isysroot "$sysroot" \
     -framework Foundation -framework LocalAuthentication -framework Security \
