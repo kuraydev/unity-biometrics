@@ -5,6 +5,7 @@ namespace Kuraydev.Biometrics
         public const int DefaultPromptTimeoutMs = 60000;
         public const int DefaultQueryTimeoutMs = 5000;
         public const int MaxKeyNameLength = 128;
+        public const string KeyNameMessage = "Key name must be 1-128 characters of A-Z, a-z, 0-9, '.', '_' or '-'";
 
         public static int ResolveTimeout(int value, int fallback)
         {
@@ -45,9 +46,10 @@ namespace Kuraydev.Biometrics
                 case "cancelled": return BiometricFailureReason.Cancelled;
                 case "fallback": return BiometricFailureReason.Fallback;
                 case "lockout": return BiometricFailureReason.Lockout;
-                case "invalidated": return BiometricFailureReason.Invalidated;
                 case "unavailable": return BiometricFailureReason.Unavailable;
-                case "keyMissing": return BiometricFailureReason.KeyMissing;
+                case "unsupported": return BiometricFailureReason.Unsupported;
+                case "timeout": return BiometricFailureReason.Timeout;
+                case "busy": return BiometricFailureReason.Busy;
                 default: return BiometricFailureReason.Error;
             }
         }
@@ -85,11 +87,18 @@ namespace Kuraydev.Biometrics
 
         public static string ValidateKeyName(string keyName)
         {
-            if (string.IsNullOrWhiteSpace(keyName)) return "Key name must be a non-empty string";
-            if (keyName.Trim() != keyName) return "Key name must not start or end with whitespace";
-            if (keyName.Length > MaxKeyNameLength) return $"Key name must be at most {MaxKeyNameLength} characters";
-            if (keyName.IndexOf('/') >= 0 || keyName.IndexOf('\\') >= 0) return "Key name must not contain path separators";
-            return null;
+            return IsValidKeyName(keyName) ? null : KeyNameMessage;
+        }
+
+        public static bool IsValidKeyName(string keyName)
+        {
+            if (keyName == null || keyName.Length == 0 || keyName.Length > MaxKeyNameLength) return false;
+            foreach (var c in keyName)
+            {
+                var allowed = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+                if (!allowed) return false;
+            }
+            return true;
         }
 
         public static string ValidateOptions(AuthenticateOptions options, bool keyBound)
@@ -98,9 +107,21 @@ namespace Kuraydev.Biometrics
             if (string.IsNullOrWhiteSpace(options.Title)) return "Title must be a non-empty string";
             if (keyBound && (options.Strength != BiometricStrength.Strong || options.AllowDeviceCredential))
             {
-                return "Enrollment keys require strong biometrics without device credential";
+                return "Enrollment-bound authentication requires strong biometrics without device credential";
             }
             return null;
+        }
+
+        public static AuthenticateOptions ForCreate(AuthenticateOptions options)
+        {
+            return new AuthenticateOptions
+            {
+                Title = options.Title,
+                Subtitle = options.Subtitle,
+                FallbackLabel = options.FallbackLabel,
+                CancelLabel = options.CancelLabel,
+                TimeoutMs = options.TimeoutMs
+            };
         }
 
         public static NativePrompt ToNative(AuthenticateOptions options, int timeoutMs, string enrollmentKey)

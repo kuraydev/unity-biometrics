@@ -59,6 +59,7 @@ namespace Kuraydev.Biometrics
                 prompt.Title,
                 prompt.Subtitle,
                 prompt.FallbackLabel,
+                prompt.CancelLabel,
                 prompt.TimeoutMs,
                 prompt.Strong,
                 prompt.AllowDeviceCredential,
@@ -74,6 +75,7 @@ namespace Kuraydev.Biometrics
                 prompt.Title,
                 prompt.Subtitle,
                 prompt.FallbackLabel,
+                prompt.CancelLabel,
                 prompt.TimeoutMs,
                 new Callback(null, done, null));
         }

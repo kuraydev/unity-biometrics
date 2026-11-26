@@ -60,7 +60,8 @@ public final class Biometrics {
     final int authenticators;
     final String title;
     final String subtitle;
-    final String fallbackLabel;
+    final String negativeLabel;
+    final boolean negativeIsFallback;
     final AtomicBoolean settled = new AtomicBoolean(false);
     @Nullable String newAlias;
     @Nullable Cipher cipher;
@@ -70,7 +71,7 @@ public final class Biometrics {
     boolean started;
 
     Session(long id, BiometricsCallback callback, boolean creating, @Nullable String keyName, long token,
-        int authenticators, String title, String subtitle, String fallbackLabel) {
+        int authenticators, String title, String subtitle, String fallbackLabel, String cancelLabel) {
       this.id = id;
       this.callback = callback;
       this.creating = creating;
@@ -79,7 +80,8 @@ public final class Biometrics {
       this.authenticators = authenticators;
       this.title = isBlank(title) ? " " : title;
       this.subtitle = subtitle == null ? "" : subtitle;
-      this.fallbackLabel = isBlank(fallbackLabel) ? "Cancel" : fallbackLabel;
+      this.negativeIsFallback = PromptErrors.negativeIsFallback(fallbackLabel);
+      this.negativeLabel = PromptErrors.negativeLabel(cancelLabel, fallbackLabel);
     }
   }
 
@@ -331,12 +333,13 @@ public final class Biometrics {
   }
 
   public static void createEnrollmentKey(
-      String keyName, String title, String subtitle, String fallbackLabel, int timeoutMs, BiometricsCallback callback) {
-    if (isBlank(keyName)) {
-      safeResult(callback, failure("error", "Key name must be a non-empty string"));
+      String keyName, String title, String subtitle, String fallbackLabel, String cancelLabel, int timeoutMs,
+      BiometricsCallback callback) {
+    if (!PromptErrors.isValidKeyName(keyName)) {
+      safeResult(callback, failure("error", PromptErrors.KEY_NAME_MESSAGE));
       return;
     }
-    Session current = begin(callback, true, keyName, STRONG, title, subtitle, fallbackLabel, timeoutMs);
+    Session current = begin(callback, true, keyName, STRONG, title, subtitle, fallbackLabel, cancelLabel, timeoutMs);
     if (current == null) {
       return;
     }
@@ -368,15 +371,28 @@ public final class Biometrics {
       String title,
       String subtitle,
       String fallbackLabel,
+      String cancelLabel,
       int timeoutMs,
       boolean strong,
       boolean allowDeviceCredential,
       String enrollmentKey,
       BiometricsCallback callback) {
     boolean keyBound = !isBlank(enrollmentKey);
-    int authenticators = keyBound ? STRONG : PromptErrors.authenticators(strong, allowDeviceCredential);
+    int authenticators = keyBound
+        ? STRONG
+        : PromptErrors.authenticators(Build.VERSION.SDK_INT, strong, allowDeviceCredential);
+    if (authenticators == PromptErrors.UNSUPPORTED) {
+      safeResult(callback, failure(
+          "unsupported",
+          "Strong biometrics with device credential fallback is not supported on Android 9 and 10"));
+      return;
+    }
+    if (keyBound && !PromptErrors.isValidKeyName(enrollmentKey)) {
+      safeResult(callback, failure("error", PromptErrors.KEY_NAME_MESSAGE));
+      return;
+    }
     Session current = begin(callback, false, keyBound ? enrollmentKey : null, authenticators, title, subtitle,
-        fallbackLabel, timeoutMs);
+        fallbackLabel, cancelLabel, timeoutMs);
     if (current == null) {
       return;
     }
@@ -396,7 +412,9 @@ public final class Biometrics {
       }
       int status = BiometricManager.from(context).canAuthenticate(authenticators);
       if (status != BiometricManager.BIOMETRIC_SUCCESS) {
-        finish(current, failure("unavailable", "The requested authenticators are not available (" + status + ")"));
+        String reason = PromptErrors.reasonForStatus(status);
+        finish(current, failure(reason == null ? "unavailable" : reason,
+            "The requested authenticators are not available (" + status + ")"));
         return;
       }
       showPrompt(current);
@@ -443,7 +461,7 @@ public final class Biometrics {
 
   @Nullable
   private static Session begin(BiometricsCallback callback, boolean creating, @Nullable String keyName,
-      int authenticators, String title, String subtitle, String fallbackLabel, int timeoutMs) {
+      int authenticators, String title, String subtitle, String fallbackLabel, String cancelLabel, int timeoutMs) {
     Session created;
     synchronized (lock) {
       if (session != null) {
@@ -452,12 +470,12 @@ public final class Biometrics {
         long token = keyName == null ? 0 : guardFor(keyName).current();
         nextSessionId += 1;
         created = new Session(nextSessionId, callback, creating, keyName, token, authenticators, title, subtitle,
-            fallbackLabel);
+            fallbackLabel, cancelLabel);
         session = created;
       }
     }
     if (created == null) {
-      safeResult(callback, failure("error", "Another biometric prompt is already in progress"));
+      safeResult(callback, failure("busy", "Another biometric prompt is already in progress"));
       return null;
     }
     if (timeoutMs > 0) {
@@ -467,7 +485,7 @@ public final class Biometrics {
           guardFor(timed.keyName).invalidate();
         }
         dismiss(timed);
-        finish(timed, failure("error", "Biometric prompt timed out after " + timeoutMs + "ms"));
+        finish(timed, failure("timeout", "Biometric prompt timed out after " + timeoutMs + "ms"));
       };
       main.postDelayed(timed.timeout, timeoutMs);
     }
@@ -590,7 +608,7 @@ public final class Biometrics {
           .setAllowedAuthenticators(current.authenticators)
           .setConfirmationRequired(false);
       if (PromptErrors.needsNegativeButton(current.authenticators)) {
-        info.setNegativeButtonText(current.fallbackLabel);
+        info.setNegativeButtonText(current.negativeLabel);
       }
       if (!current.subtitle.isEmpty()) {
         info.setSubtitle(current.subtitle);
@@ -621,7 +639,7 @@ public final class Biometrics {
     return new BiometricPrompt.AuthenticationCallback() {
       @Override
       public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
-        finish(current, failure(PromptErrors.reasonFor(errorCode), errString.toString()));
+        finish(current, failure(PromptErrors.reasonFor(errorCode, current.negativeIsFallback), errString.toString()));
       }
 
       @Override

@@ -41,6 +41,11 @@ namespace Kuraydev.Biometrics
             return Deliver(RunPrompt(true, keyName, options), UnexpectedFailure());
         }
 
+        public async Task<bool> IsEnrollmentKeyValidAsync(string keyName)
+        {
+            return await GetEnrollmentKeyStatusAsync(keyName).ConfigureAwait(false) == EnrollmentKeyStatus.Valid;
+        }
+
         public Task<EnrollmentKeyStatus> GetEnrollmentKeyStatusAsync(string keyName)
         {
             return Deliver(QueryKeyStatus(keyName), EnrollmentKeyStatus.Unavailable);
@@ -112,14 +117,15 @@ namespace Kuraydev.Biometrics
             {
                 return BiometricResult.Failed(BiometricFailureReason.Unavailable, "No native biometrics backend");
             }
+            if (creating && options != null) options = BiometricsMapping.ForCreate(options);
             var boundKey = creating ? keyName : options?.EnrollmentKey;
             var keyBound = creating || !string.IsNullOrEmpty(boundKey);
-            var invalid = BiometricsMapping.ValidateOptions(options, keyBound);
-            if (invalid == null && keyBound) invalid = BiometricsMapping.ValidateKeyName(boundKey);
+            var invalid = keyBound ? BiometricsMapping.ValidateKeyName(boundKey) : null;
+            if (invalid == null) invalid = BiometricsMapping.ValidateOptions(options, keyBound);
             if (invalid != null) return BiometricResult.Failed(BiometricFailureReason.Error, invalid);
             if (Interlocked.CompareExchange(ref promptInFlight, 1, 0) != 0)
             {
-                return BiometricResult.Failed(BiometricFailureReason.Error, "Another biometric prompt is already in progress");
+                return BiometricResult.Failed(BiometricFailureReason.Busy, "Another biometric prompt is already in progress");
             }
             try
             {
@@ -140,7 +146,7 @@ namespace Kuraydev.Biometrics
                 {
                     Cancel();
                     if (creating) RollBackLateSuccess(source.Task, keyName);
-                    return BiometricResult.Failed(BiometricFailureReason.Error, $"Biometric prompt timed out after {timeoutMs}ms");
+                    return BiometricResult.Failed(BiometricFailureReason.Timeout, $"Biometric prompt timed out after {timeoutMs}ms");
                 }
                 return BiometricsMapping.NormalizeResult(outcome.Value);
             }

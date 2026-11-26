@@ -45,6 +45,11 @@ namespace Kuraydev.Biometrics
             return Default.CreateEnrollmentKeyAsync(keyName, options);
         }
 
+        public static Task<bool> IsEnrollmentKeyValidAsync(string keyName)
+        {
+            return Default.IsEnrollmentKeyValidAsync(keyName);
+        }
+
         public static Task<EnrollmentKeyStatus> GetEnrollmentKeyStatusAsync(string keyName)
         {
             return Default.GetEnrollmentKeyStatusAsync(keyName);

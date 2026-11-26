@@ -158,13 +158,13 @@ namespace Kuraydev.Biometrics.Tests
         }
 
         [Test]
-        public void SecondPromptWhileOneIsOpenIsAnError()
+        public void SecondPromptWhileOneIsOpenIsBusy()
         {
             var stub = new StubBiometricsNative { NeverAnswers = true };
             var client = new BiometricsClient(stub);
             var first = client.AuthenticateAsync(Prompt);
             var second = Await(client.AuthenticateAsync(Prompt));
-            Assert.AreEqual(BiometricFailureReason.Error, second.Reason);
+            Assert.AreEqual(BiometricFailureReason.Busy, second.Reason);
             StringAssert.Contains("already in progress", second.Message);
             stub.CompletePending(new NativeResult(true, null, null));
             Assert.IsTrue(Await(first).Success);
@@ -176,7 +176,7 @@ namespace Kuraydev.Biometrics.Tests
             var stub = new StubBiometricsNative { NeverAnswers = true };
             var client = new BiometricsClient(stub);
             var result = Await(client.AuthenticateAsync(new AuthenticateOptions { Title = "Confirm", TimeoutMs = 50 }));
-            Assert.AreEqual(BiometricFailureReason.Error, result.Reason);
+            Assert.AreEqual(BiometricFailureReason.Timeout, result.Reason);
             Assert.AreEqual("Biometric prompt timed out after 50ms", result.Message);
             Assert.AreEqual(1, stub.CancelCount);
         }
@@ -198,7 +198,7 @@ namespace Kuraydev.Biometrics.Tests
             var stub = new StubBiometricsNative { NeverAnswers = true };
             var client = new BiometricsClient(stub);
             var result = Await(client.CreateEnrollmentKeyAsync(Key, new AuthenticateOptions { Title = "Confirm", TimeoutMs = 30 }));
-            Assert.AreEqual(BiometricFailureReason.Error, result.Reason);
+            Assert.AreEqual(BiometricFailureReason.Timeout, result.Reason);
             stub.CompletePending(new NativeResult(true, null, null));
             WaitUntil(() => stub.PeekKeyStatus(Key) == EnrollmentKeyStatus.Missing);
         }
@@ -227,7 +227,9 @@ namespace Kuraydev.Biometrics.Tests
             Assert.AreEqual(Key, stub.LastPrompt.EnrollmentKey);
             Await(client.DeleteEnrollmentKeyAsync(Key));
             Assert.AreEqual(EnrollmentKeyStatus.Missing, Await(client.GetEnrollmentKeyStatusAsync(Key)));
-            Assert.AreEqual(BiometricFailureReason.KeyMissing, Await(client.AuthenticateAsync(bound)).Reason);
+            var missing = Await(client.AuthenticateAsync(bound));
+            Assert.AreEqual(BiometricFailureReason.Error, missing.Reason);
+            StringAssert.Contains("No enrollment key", missing.Message);
         }
 
         [Test]
@@ -256,7 +258,8 @@ namespace Kuraydev.Biometrics.Tests
             stub.SetKeyStatus(Key, EnrollmentKeyStatus.Invalidated);
             var client = new BiometricsClient(stub);
             var result = Await(client.AuthenticateAsync(new AuthenticateOptions { Title = "Confirm", EnrollmentKey = Key }));
-            Assert.AreEqual(BiometricFailureReason.Invalidated, result.Reason);
+            Assert.AreEqual(BiometricFailureReason.Error, result.Reason);
+            StringAssert.Contains("enrollment changed", result.Message);
         }
 
         [Test]
@@ -265,10 +268,34 @@ namespace Kuraydev.Biometrics.Tests
             var stub = new StubBiometricsNative();
             var client = new BiometricsClient(stub);
             var weak = new AuthenticateOptions { Title = "Confirm", EnrollmentKey = Key, Strength = BiometricStrength.Weak };
-            var create = new AuthenticateOptions { Title = "Confirm", AllowDeviceCredential = true };
             Assert.AreEqual(BiometricFailureReason.Error, Await(client.AuthenticateAsync(weak)).Reason);
-            Assert.AreEqual(BiometricFailureReason.Error, Await(client.CreateEnrollmentKeyAsync(Key, create)).Reason);
             Assert.IsNull(stub.LastPrompt);
+        }
+
+        [Test]
+        public void CreateIgnoresStrengthAndCredentialOptions()
+        {
+            var stub = new StubBiometricsNative();
+            var client = new BiometricsClient(stub);
+            var options = new AuthenticateOptions { Title = "Confirm", Strength = BiometricStrength.Weak, AllowDeviceCredential = true };
+            Assert.IsTrue(Await(client.CreateEnrollmentKeyAsync(Key, options)).Success);
+            Assert.IsTrue(stub.LastPrompt.Strong);
+            Assert.IsFalse(stub.LastPrompt.AllowDeviceCredential);
+            Assert.AreEqual(EnrollmentKeyStatus.Valid, Await(client.GetEnrollmentKeyStatusAsync(Key)));
+        }
+
+        [Test]
+        public void IsEnrollmentKeyValidIsTrueOnlyForAValidKey()
+        {
+            var stub = new StubBiometricsNative();
+            var client = new BiometricsClient(stub);
+            Assert.IsFalse(Await(client.IsEnrollmentKeyValidAsync(Key)));
+            Await(client.CreateEnrollmentKeyAsync(Key, Prompt));
+            Assert.IsTrue(Await(client.IsEnrollmentKeyValidAsync(Key)));
+            stub.SetKeyStatus(Key, EnrollmentKeyStatus.Invalidated);
+            Assert.IsFalse(Await(client.IsEnrollmentKeyValidAsync(Key)));
+            Assert.IsFalse(Await(new BiometricsClient(null).IsEnrollmentKeyValidAsync(Key)));
+            Assert.IsFalse(Await(client.IsEnrollmentKeyValidAsync("a/b")));
         }
 
         [Test]
@@ -277,6 +304,8 @@ namespace Kuraydev.Biometrics.Tests
             var stub = new StubBiometricsNative();
             var client = new BiometricsClient(stub);
             Assert.AreEqual(BiometricFailureReason.Error, Await(client.CreateEnrollmentKeyAsync("", Prompt)).Reason);
+            Assert.AreEqual(BiometricFailureReason.Error, Await(client.CreateEnrollmentKeyAsync("a b", Prompt)).Reason);
+            Assert.AreEqual(BiometricFailureReason.Error, Await(client.AuthenticateAsync(new AuthenticateOptions { Title = "Confirm", EnrollmentKey = "a/b" })).Reason);
             Assert.AreEqual(EnrollmentKeyStatus.Unavailable, Await(client.GetEnrollmentKeyStatusAsync("a/b")));
         }
 

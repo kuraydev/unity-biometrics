@@ -5,7 +5,7 @@ Face ID, Touch ID, Optic ID and Android `BiometricPrompt` for Unity, as a Unity 
 - **Availability**: is a biometric there, which kind, and if not, why.
 - **Authenticate**: one prompt with a typed result. Strong biometrics only by default; weak biometrics (Android) and the device passcode / PIN are opt-in.
 - **Enrollment-bound keys**: create a key under a name you choose (needs one successful scan), check that it is still valid, delete it. Adding a face or fingerprint in Settings invalidates it.
-- **Never throws**: every call resolves a typed result. A prompt that never answers resolves `Error` after a timeout and is dismissed.
+- **Never throws**: every call resolves a typed result. A prompt that never answers resolves `Timeout` and is dismissed.
 - **Main thread**: results are delivered on the Unity main thread.
 - **Editor stub**: in the Editor and on other platforms a configurable stub answers, so you can build flows without a device.
 
@@ -82,6 +82,7 @@ All members are on the static `Biometrics` class (namespace `Kuraydev.Biometrics
 Task<Availability> GetAvailabilityAsync(BiometricStrength strength = BiometricStrength.Strong);
 Task<BiometricResult> AuthenticateAsync(AuthenticateOptions options);
 Task<BiometricResult> CreateEnrollmentKeyAsync(string keyName, AuthenticateOptions options);
+Task<bool> IsEnrollmentKeyValidAsync(string keyName);
 Task<EnrollmentKeyStatus> GetEnrollmentKeyStatusAsync(string keyName);
 Task DeleteEnrollmentKeyAsync(string keyName);
 void Cancel();
@@ -114,14 +115,14 @@ On Android `BiometryType` comes from the device's hardware features; `Multiple` 
 | --- | --- | --- | --- |
 | `Title` | required | `localizedReason` (with `Subtitle` on a second line) | Prompt title |
 | `Subtitle` | `""` | Second line of the reason | Prompt subtitle |
-| `FallbackLabel` | `""` | `localizedFallbackTitle`; empty hides the button | Negative button (`"Cancel"` when empty) |
-| `CancelLabel` | `""` | `localizedCancelTitle` | Ignored |
+| `FallbackLabel` | `""` | `localizedFallbackTitle`; empty hides the button | Negative button; tapping it resolves `Fallback` |
+| `CancelLabel` | `""` | `localizedCancelTitle` | Negative button when `FallbackLabel` is empty (`"Cancel"` when both are empty); tapping it resolves `Cancelled` |
 | `TimeoutMs` | `60000` | Timeout guard | Timeout guard |
 | `Strength` | `Strong` | Ignored | `BIOMETRIC_STRONG` or `BIOMETRIC_WEAK` |
 | `AllowDeviceCredential` | `false` | `deviceOwnerAuthentication` instead of `...WithBiometrics` | adds `DEVICE_CREDENTIAL`, no negative button |
 | `EnrollmentKey` | `""` | Bind the prompt to an enrollment key | Bind the prompt to an enrollment key |
 
-`TimeoutMs` of `0` or less means the default. When `AllowDeviceCredential` is on, tapping the fallback opens the system passcode screen instead of returning `Fallback`. `EnrollmentKey` requires `Strength = Strong` and `AllowDeviceCredential = false`.
+`TimeoutMs` of `0` or less means the default. When `AllowDeviceCredential` is on, tapping the fallback opens the system passcode screen instead of returning `Fallback`, and Android shows no negative button. On Android 9 and 10, `Strength = Strong` with `AllowDeviceCredential` resolves `Unsupported`. `EnrollmentKey` requires `Strength = Strong` and `AllowDeviceCredential = false`.
 
 ### `BiometricResult`
 
@@ -136,16 +137,17 @@ On Android `BiometryType` comes from the device's hardware features; `Multiple` 
 | `Cancelled` | The user or system dismissed the prompt, the app went to the background, `Cancel()` was called, or the key was deleted while its prompt was open |
 | `Fallback` | The user tapped `FallbackLabel` |
 | `Lockout` | Too many failed attempts (temporary or permanent) |
-| `Invalidated` | The enrollment key no longer matches the enrolled biometrics; it has been deleted |
-| `Unavailable` | No hardware, nothing enrolled, the requested authenticators are not supported, Face ID denied for the app |
-| `KeyMissing` | `EnrollmentKey` names a key that does not exist |
-| `Error` | Invalid options, a second prompt while one is open, the timeout guard fired, anything unexpected |
+| `Unavailable` | No hardware, nothing enrolled, Face ID denied for the app, the requested authenticators cannot be used right now |
+| `Unsupported` | Android 9 and 10 cannot show strong biometrics together with the device credential |
+| `Timeout` | The prompt was not answered within `TimeoutMs`; it was dismissed |
+| `Busy` | Another prompt is already open |
+| `Error` | Invalid options or key name, an enrollment-bound key that is missing or invalidated (see `Message`), anything unexpected |
 
-Only one prompt can be open at a time; a second call resolves `Error`.
+Only one prompt can be open at a time; a second call resolves `Busy`. The reasons are the same set the sibling react-native-biometrics-kit returns.
 
 ### Enrollment-bound keys
 
-A key snapshots the biometric enrollment at the time it was created. It stays valid until a face or fingerprint is added or removed, then reports `Invalidated` once and is deleted.
+A key snapshots the biometric enrollment at the time it was created. It stays valid until a face or fingerprint is added or removed, then reports `Invalidated` from `GetEnrollmentKeyStatusAsync` once and is deleted.
 
 ```csharp
 const string Key = "com.example.app.quickUnlock";
@@ -167,11 +169,12 @@ await Biometrics.DeleteEnrollmentKeyAsync(Key);
 | `Unavailable` | It cannot be checked right now (for example the iOS Keychain is locked) or the name is invalid |
 
 - `CreateEnrollmentKeyAsync` shows one strong-biometric prompt. On success it stores the snapshot; on failure or cancel an existing key with the same name is kept.
-- `GetEnrollmentKeyStatusAsync` never shows a prompt.
-- `AuthenticateAsync` with `EnrollmentKey` checks the key before the prompt and again after it, and resolves `Invalidated` if enrollment changed.
+- `IsEnrollmentKeyValidAsync` is `true` while the key is `Valid`; `GetEnrollmentKeyStatusAsync` gives the detail. Neither shows a prompt.
+- `CreateEnrollmentKeyAsync` ignores `Strength`, `AllowDeviceCredential` and `EnrollmentKey`.
+- `AuthenticateAsync` with `EnrollmentKey` checks the key before the prompt and again after it, and resolves `Error` if the key is missing or enrollment changed (the key is deleted; the message says which).
 - `DeleteEnrollmentKeyAsync` cancels a prompt that is open for the same key. A create that is still in flight for that key cannot store its key afterwards. If the timeout guard fires during a create, a success that still arrives later is rolled back.
 
-Key names must be non-empty, at most 128 characters, without leading or trailing whitespace and without `/` or `\`. Use a reverse-DNS name you own.
+Key names must match `[A-Za-z0-9._-]{1,128}`; anything else resolves `Error` (`Unavailable` / no-op for the status and delete calls). Use a reverse-DNS name you own.
 
 How a key is stored:
 
@@ -195,7 +198,7 @@ So pass `"com.kuraydev.biometricgate"` as the key name to opt in:
 
 - `GetEnrollmentKeyStatusAsync("com.kuraydev.biometricgate")` is `Valid` exactly when the React Native `isEnabled()` is `true`.
 - `CreateEnrollmentKeyAsync` / `DeleteEnrollmentKeyAsync` with that name are the React Native `enable()` / `disable()`.
-- `AuthenticateAsync` with `EnrollmentKey = "com.kuraydev.biometricgate"` is the React Native `authenticate()`; `KeyMissing` corresponds to its `notEnabled`.
+- `AuthenticateAsync` with `EnrollmentKey = "com.kuraydev.biometricgate"` is the React Native `authenticate()`; an `Error` whose message says no enrollment key exists corresponds to its `notEnabled`.
 
 Any other key name keeps the two libraries independent. The native code is namespaced (`com.kuraydev.biometrics` Java package, `KDBiometrics` Objective-C class and `KDBiometrics_*` C symbols), so both libraries can be linked into the same app.
 

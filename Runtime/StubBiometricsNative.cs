@@ -133,7 +133,7 @@ namespace Kuraydev.Biometrics
             {
                 if (pending != null)
                 {
-                    done(new NativeResult(false, "error", "Another biometric prompt is already in progress"));
+                    done(new NativeResult(false, "busy", "Another biometric prompt is already in progress"));
                     return;
                 }
                 if (NeverAnswers)

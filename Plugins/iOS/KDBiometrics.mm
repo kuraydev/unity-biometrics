@@ -44,6 +44,23 @@ static NSString *KDString(const char *value)
   return string ?: @"";
 }
 
+static BOOL KDIsValidKeyName(NSString *name)
+{
+  NSUInteger length = name.length;
+  if (length == 0 || length > 128) {
+    return NO;
+  }
+  for (NSUInteger index = 0; index < length; index++) {
+    unichar c = [name characterAtIndex:index];
+    BOOL allowed = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' ||
+                   c == '_' || c == '-';
+    if (!allowed) {
+      return NO;
+    }
+  }
+  return YES;
+}
+
 static void KDDeliverResult(KDBiometricsResultCallback callback, int requestId, KDBiometricsOutcome *outcome)
 {
   if (callback == NULL) {
@@ -102,6 +119,7 @@ static KDBiometricsOutcome *KDFailureFromError(NSError *error)
     case LAErrorUserCancel:
     case LAErrorSystemCancel:
     case LAErrorAppCancel:
+    case LAErrorInvalidContext:
       return KDFailure(@"cancelled", message);
     case LAErrorUserFallback:
       return KDFailure(@"fallback", message);
@@ -389,7 +407,7 @@ static LAContext *KDMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
     return;
   }
   if (![self beginPrompt:context keyName:keyName]) {
-    completion(KDFailure(@"error", @"Another biometric prompt is already in progress"));
+    completion(KDFailure(@"busy", @"Another biometric prompt is already in progress"));
     return;
   }
   NSUInteger generation = [self generationFor:keyName];
@@ -467,7 +485,7 @@ static LAContext *KDMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
     }
   }
   if (![self beginPrompt:context keyName:keyBound ? keyName : nil]) {
-    completion(KDFailure(@"error", @"Another biometric prompt is already in progress"));
+    completion(KDFailure(@"busy", @"Another biometric prompt is already in progress"));
     return;
   }
   __weak KDBiometrics *weakSelf = self;
@@ -531,8 +549,9 @@ void KDBiometrics_CreateEnrollmentKey(int requestId, const char *keyName, const 
 {
   @try {
     NSString *name = KDString(keyName);
-    if (name.length == 0) {
-      KDDeliverResult(callback, requestId, KDFailure(@"error", @"Key name must be a non-empty string"));
+    if (!KDIsValidKeyName(name)) {
+      KDDeliverResult(callback, requestId,
+                      KDFailure(@"error", @"Key name must be 1-128 characters of A-Z, a-z, 0-9, '.', '_' or '-'"));
       return;
     }
     [[KDBiometrics shared] createKey:name
@@ -552,7 +571,7 @@ void KDBiometrics_GetEnrollmentKeyStatus(int requestId, const char *keyName, KDB
 {
   @try {
     NSString *name = KDString(keyName);
-    if (name.length == 0) {
+    if (!KDIsValidKeyName(name)) {
       KDDeliverStatus(callback, requestId, @"unavailable");
       return;
     }
@@ -566,7 +585,7 @@ void KDBiometrics_DeleteEnrollmentKey(int requestId, const char *keyName, KDBiom
 {
   @try {
     NSString *name = KDString(keyName);
-    if (name.length > 0) {
+    if (KDIsValidKeyName(name)) {
       [[KDBiometrics shared] deleteKey:name];
     }
   } @catch (NSException *exception) {

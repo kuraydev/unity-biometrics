@@ -3,14 +3,55 @@ package com.kuraydev.biometrics;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 
+import java.util.regex.Pattern;
+
 final class PromptErrors {
+
+  static final int UNSUPPORTED = -1;
+  static final String DEFAULT_NEGATIVE_LABEL = "Cancel";
+  static final String KEY_NAME_MESSAGE = "Key name must be 1-128 characters of A-Z, a-z, 0-9, '.', '_' or '-'";
+
+  private static final Pattern KEY_NAME = Pattern.compile("^[A-Za-z0-9._-]{1,128}$");
 
   private PromptErrors() {}
 
-  static String reasonFor(int errorCode) {
+  static boolean isValidKeyName(String name) {
+    return name != null && KEY_NAME.matcher(name).matches();
+  }
+
+  static boolean isBlank(String value) {
+    return value == null || value.trim().isEmpty();
+  }
+
+  static boolean negativeIsFallback(String fallbackLabel) {
+    return !isBlank(fallbackLabel);
+  }
+
+  static String negativeLabel(String cancelLabel, String fallbackLabel) {
+    if (!isBlank(fallbackLabel)) {
+      return fallbackLabel;
+    }
+    if (!isBlank(cancelLabel)) {
+      return cancelLabel;
+    }
+    return DEFAULT_NEGATIVE_LABEL;
+  }
+
+  static String reasonForStatus(int status) {
+    switch (status) {
+      case BiometricManager.BIOMETRIC_SUCCESS:
+        return null;
+      case BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED:
+        return "unsupported";
+      default:
+        return "unavailable";
+    }
+  }
+
+  static String reasonFor(int errorCode, boolean negativeIsFallback) {
     switch (errorCode) {
       case BiometricPrompt.ERROR_NEGATIVE_BUTTON:
-        return "fallback";
+        return negativeIsFallback ? "fallback" : "cancelled";
       case BiometricPrompt.ERROR_USER_CANCELED:
       case BiometricPrompt.ERROR_CANCELED:
       case BiometricPrompt.ERROR_TIMEOUT:
@@ -29,14 +70,17 @@ final class PromptErrors {
     }
   }
 
-  static int authenticators(boolean strong, boolean allowDeviceCredential) {
+  static int authenticators(int sdk, boolean strong, boolean allowDeviceCredential) {
     int flags = strong
         ? BiometricManager.Authenticators.BIOMETRIC_STRONG
         : BiometricManager.Authenticators.BIOMETRIC_WEAK;
-    if (allowDeviceCredential) {
-      flags |= BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+    if (!allowDeviceCredential) {
+      return flags;
     }
-    return flags;
+    if (strong && sdk >= 28 && sdk <= 29) {
+      return UNSUPPORTED;
+    }
+    return flags | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
   }
 
   static boolean needsNegativeButton(int authenticators) {

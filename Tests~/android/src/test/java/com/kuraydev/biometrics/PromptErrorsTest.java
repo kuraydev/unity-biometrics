@@ -17,33 +17,81 @@ public class PromptErrorsTest {
 
   @Test
   public void promptErrorsMapToReasons() {
-    assertEquals("fallback", PromptErrors.reasonFor(BiometricPrompt.ERROR_NEGATIVE_BUTTON));
-    assertEquals("cancelled", PromptErrors.reasonFor(BiometricPrompt.ERROR_USER_CANCELED));
-    assertEquals("cancelled", PromptErrors.reasonFor(BiometricPrompt.ERROR_CANCELED));
-    assertEquals("cancelled", PromptErrors.reasonFor(BiometricPrompt.ERROR_TIMEOUT));
-    assertEquals("lockout", PromptErrors.reasonFor(BiometricPrompt.ERROR_LOCKOUT));
-    assertEquals("lockout", PromptErrors.reasonFor(BiometricPrompt.ERROR_LOCKOUT_PERMANENT));
-    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_NO_BIOMETRICS));
-    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_HW_NOT_PRESENT));
-    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_HW_UNAVAILABLE));
-    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL));
-    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_SECURITY_UPDATE_REQUIRED));
-    assertEquals("error", PromptErrors.reasonFor(BiometricPrompt.ERROR_VENDOR));
-    assertEquals("error", PromptErrors.reasonFor(-42));
+    assertEquals("fallback", PromptErrors.reasonFor(BiometricPrompt.ERROR_NEGATIVE_BUTTON, true));
+    assertEquals("cancelled", PromptErrors.reasonFor(BiometricPrompt.ERROR_USER_CANCELED, true));
+    assertEquals("cancelled", PromptErrors.reasonFor(BiometricPrompt.ERROR_CANCELED, true));
+    assertEquals("cancelled", PromptErrors.reasonFor(BiometricPrompt.ERROR_TIMEOUT, true));
+    assertEquals("lockout", PromptErrors.reasonFor(BiometricPrompt.ERROR_LOCKOUT, true));
+    assertEquals("lockout", PromptErrors.reasonFor(BiometricPrompt.ERROR_LOCKOUT_PERMANENT, true));
+    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_NO_BIOMETRICS, true));
+    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_HW_NOT_PRESENT, true));
+    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_HW_UNAVAILABLE, true));
+    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL, true));
+    assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_SECURITY_UPDATE_REQUIRED, true));
+    assertEquals("error", PromptErrors.reasonFor(BiometricPrompt.ERROR_VENDOR, true));
+    assertEquals("error", PromptErrors.reasonFor(-42, true));
+  }
+
+  @Test
+  public void negativeButtonFollowsTheLabelsGiven() {
+    assertEquals("cancelled", PromptErrors.reasonFor(BiometricPrompt.ERROR_NEGATIVE_BUTTON, false));
+    assertTrue(PromptErrors.negativeIsFallback("Use password"));
+    assertFalse(PromptErrors.negativeIsFallback(" "));
+    assertFalse(PromptErrors.negativeIsFallback(null));
+    assertEquals("Use password", PromptErrors.negativeLabel("Stop", "Use password"));
+    assertEquals("Stop", PromptErrors.negativeLabel("Stop", ""));
+    assertEquals("Cancel", PromptErrors.negativeLabel(null, null));
+  }
+
+  @Test
+  public void strongWithCredentialIsUnsupportedOnAndroid9And10() {
+    assertEquals(PromptErrors.UNSUPPORTED, PromptErrors.authenticators(28, true, true));
+    assertEquals(PromptErrors.UNSUPPORTED, PromptErrors.authenticators(29, true, true));
+    assertEquals(STRONG | CREDENTIAL, PromptErrors.authenticators(27, true, true));
+    assertEquals(STRONG | CREDENTIAL, PromptErrors.authenticators(30, true, true));
+    assertEquals(WEAK | CREDENTIAL, PromptErrors.authenticators(28, false, true));
+  }
+
+  @Test
+  public void statusMapsUnsupportedSeparately() {
+    assertEquals("unsupported", PromptErrors.reasonForStatus(BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED));
+    assertEquals("unavailable", PromptErrors.reasonForStatus(BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED));
+    assertEquals(null, PromptErrors.reasonForStatus(BiometricManager.BIOMETRIC_SUCCESS));
+  }
+
+  private static String chars(int count) {
+    StringBuilder builder = new StringBuilder();
+    for (int i = 0; i < count; i++) {
+      builder.append('a');
+    }
+    return builder.toString();
+  }
+
+  @Test
+  public void keyNamesFollowThePattern() {
+    assertTrue(PromptErrors.isValidKeyName("com.example.app-key_1"));
+    assertTrue(PromptErrors.isValidKeyName("a"));
+    assertTrue(PromptErrors.isValidKeyName(chars(128)));
+    assertFalse(PromptErrors.isValidKeyName(chars(129)));
+    assertFalse(PromptErrors.isValidKeyName(""));
+    assertFalse(PromptErrors.isValidKeyName(null));
+    assertFalse(PromptErrors.isValidKeyName("a b"));
+    assertFalse(PromptErrors.isValidKeyName("a/b"));
+    assertFalse(PromptErrors.isValidKeyName("a\n"));
   }
 
   @Test
   public void defaultsAreStrongBiometricsOnly() {
-    assertEquals(STRONG, PromptErrors.authenticators(true, false));
-    assertTrue(PromptErrors.needsNegativeButton(PromptErrors.authenticators(true, false)));
+    assertEquals(STRONG, PromptErrors.authenticators(30, true, false));
+    assertTrue(PromptErrors.needsNegativeButton(PromptErrors.authenticators(30, true, false)));
   }
 
   @Test
   public void weakAndCredentialOptionsCombine() {
-    assertEquals(WEAK, PromptErrors.authenticators(false, false));
-    assertEquals(STRONG | CREDENTIAL, PromptErrors.authenticators(true, true));
-    assertEquals(WEAK | CREDENTIAL, PromptErrors.authenticators(false, true));
-    assertFalse(PromptErrors.needsNegativeButton(PromptErrors.authenticators(false, true)));
+    assertEquals(WEAK, PromptErrors.authenticators(30, false, false));
+    assertEquals(STRONG | CREDENTIAL, PromptErrors.authenticators(30, true, true));
+    assertEquals(WEAK | CREDENTIAL, PromptErrors.authenticators(30, false, true));
+    assertFalse(PromptErrors.needsNegativeButton(PromptErrors.authenticators(30, false, true)));
   }
 
   @Test

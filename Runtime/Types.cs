@@ -34,9 +34,10 @@ namespace Kuraydev.Biometrics
         Cancelled,
         Fallback,
         Lockout,
-        Invalidated,
         Unavailable,
-        KeyMissing,
+        Unsupported,
+        Timeout,
+        Busy,
         Error
     }
 
