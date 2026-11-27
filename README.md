@@ -3,10 +3,13 @@
 <p align="center">Face ID, Touch ID, Optic ID and Android <code>BiometricPrompt</code> for Unity 6, as a Unity Package Manager package.<br>One typed result per prompt, enrollment-bound keys, a stub backend for the Editor.</p>
 
 <p align="center">
-  <img src="Documentation~/media/tap-success.webp" alt="The Biometrics Demo screen: tap the ring, the prompt is on screen and pulsing, then the ring turns into a green check" width="300">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Documentation~/media/hero-dark.webp">
+    <img src="Documentation~/media/hero-light.webp" alt="A phone running the Biometrics Demo: a tap on the ring, a Face ID prompt scans and resolves to a check, the ring turns green and the result lands in the history" width="360">
+  </picture>
 </p>
 
-<p align="center"><sub>The Biometrics Demo sample running in the Unity Editor with the stub backend and a 1.3 second simulated prompt.</sub></p>
+<p align="center"><sub>An illustration of the flow in the Biometrics Demo sample. The Face ID prompt is drawn for this animation; on a device the system shows its own.</sub></p>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](./LICENSE)
 [![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black.svg?style=for-the-badge&logo=unity)](https://unity.com/)
@@ -174,12 +177,6 @@ On Android `BiometryType` comes from the device's hardware features; `Multiple` 
 | `Reason` | `BiometricFailureReason?`, set when `Success` is `false` |
 | `Message` | `string`, a platform diagnostic; do not branch on it or show it to users |
 
-<p align="center">
-  <img src="Documentation~/media/failure.webp" alt="The demo screen: tap the ring, the prompt is on screen, then the ring turns into a red cross labelled Lockout" width="260">
-</p>
-
-<p align="center"><sub>A failed prompt resolves <code>Success = false</code> with <code>Reason = Lockout</code>; the demo shows the reason and logs the call.</sub></p>
-
 | `BiometricFailureReason` | When |
 | --- | --- |
 | `Cancelled` | The user or system dismissed the prompt, the app went to the background, `Cancel()` was called, or the key was deleted while its prompt was open |
@@ -196,12 +193,6 @@ Only one prompt can be open at a time; a second call resolves `Busy`. The reason
 ### Enrollment-bound keys
 
 A key snapshots the biometric enrollment at the time it was created. It stays valid until a face or fingerprint is added or removed, then reports `Invalidated` from `GetEnrollmentKeyStatusAsync` once and is deleted.
-
-<p align="center">
-  <img src="Documentation~/media/key.webp" alt="The demo screen: create an enrollment-bound key, check its status, then authenticate with it" width="260">
-</p>
-
-<p align="center"><sub>Create a key (one prompt), check its status (no prompt), then authenticate bound to it. The key row goes from Missing to Valid.</sub></p>
 
 ```csharp
 const string Key = "com.example.app.quickUnlock";
@@ -277,21 +268,13 @@ stub.SetKeyStatus("com.example.app.quickUnlock", EnrollmentKeyStatus.Invalidated
 Package Manager → Biometrics → Samples → **Biometrics Demo** → Import. Add the `BiometricsDemo` component to any GameObject and enter Play Mode or build to a device. The component builds its own UI Toolkit panel at runtime (no scene setup, no PanelSettings asset), so the project needs the built-in **UI Elements** module, which Unity 6 enables by default.
 
 <p align="center">
-  <img src="Documentation~/media/history.webp" alt="The demo screen: the History button opens a bottom sheet listing every call and its typed result" width="260">
-  &nbsp;&nbsp;
-  <img src="Documentation~/media/theme.webp" alt="The demo screen switching from the light theme to the dark theme and back" width="260">
-</p>
-
-<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Documentation~/media/screen-dark.png">
     <img src="Documentation~/media/screen-light.png" alt="The demo screen after a successful authentication, shown in the theme that matches your GitHub appearance" width="260">
   </picture>
 </p>
 
-<p align="center"><sub>Left: the history sheet. Right: the theme switch. Below: the same screen as a still, light or dark to match your GitHub theme.</sub></p>
-
-All the media in this README is captured from the real demo screen in `Example~` by <b>Biometrics Example → Capture Motion</b> (the stub backend, a configurable simulated prompt delay, Play Mode in the Unity 6 Editor). It shows the Editor, not a device.
+<p align="center"><sub>The demo screen as a still, light or dark to match your GitHub theme, captured from <code>Example~</code> in the Unity 6 Editor with the stub backend.</sub></p>
 
 - The big ring authenticates and then shows the latest result: a check, a cross, or a neutral or amber state for cancel, fallback, timeout and busy.
 - The chip above it shows availability; tap it to check again and log the result.

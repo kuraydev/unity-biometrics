@@ -24,7 +24,7 @@ A ready-to-build Unity project that shows the real Face ID, Touch ID and Biometr
 
 **Biometrics Example → Capture Screens** enters Play Mode with the stub backend, walks the screen through resting, prompt in flight, success, failure, history, unavailable and fingerprint in both themes, and writes 1170 × 2532 PNGs to `Build/Capture`.
 
-**Biometrics Example → Capture Motion** records frame sequences of short flows (tap and succeed, a failed prompt, the history sheet, creating and checking a key, the theme switch) to `Build/Motion/<flow>` as numbered PNGs with a `list.txt` of frame times. The stub answers instantly, so each prompt is held open for 1.3 seconds before it is answered; set `CAPTURE_PROMPT_DELAY` (seconds) to change that. The README animations are these sequences encoded with `ffmpeg` and `img2webp`.
+**Biometrics Example → Capture Motion** records frame sequences of short flows (tap and succeed, a failed prompt, the history sheet, creating and checking a key, the theme switch) to `Build/Motion/<flow>` as numbered PNGs with a `list.txt` of frame times. The stub answers instantly, so each prompt is held open for 1.3 seconds before it is answered; set `CAPTURE_PROMPT_DELAY` (seconds) to change that. Encode them with `ffmpeg` and `img2webp` if you need a recording.
 
 ## Emulators
 
