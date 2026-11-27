@@ -54,7 +54,7 @@ check_yaml_text("ProjectSettings/ProjectSettings.asset", settings)
 for needle in (
     "Android: com.kuraydev.biometricsexample",
     "iPhone: com.kuraydev.biometricsexample",
-    "AndroidMinSdkVersion: 23",
+    "AndroidMinSdkVersion: 25",
     "AndroidTargetArchitectures: 2",
 ):
     if needle not in settings:

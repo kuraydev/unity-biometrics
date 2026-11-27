@@ -12,8 +12,9 @@ java_major() {
 }
 
 if [ -z "${JAVA_HOME:-}" ] || [ "$(java_major "$JAVA_HOME")" != "17" ]; then
-  if /usr/libexec/java_home -v 17 >/dev/null 2>&1; then
-    export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+  SYSTEM_JAVA="$(/usr/libexec/java_home -v 17 2>/dev/null || true)"
+  if [ -n "$SYSTEM_JAVA" ] && [ "$(java_major "$SYSTEM_JAVA")" = "17" ]; then
+    export JAVA_HOME="$SYSTEM_JAVA"
   elif command -v brew >/dev/null 2>&1; then
     brew list openjdk@17 >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet openjdk@17
     export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"

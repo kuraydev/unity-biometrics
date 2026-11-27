@@ -84,6 +84,9 @@ def expected_meta(relative, is_dir):
     return "fileFormatVersion: 2\nguid: " + guid_for(relative) + "\n" + meta_body(relative, is_dir)
 
 
+GENERATED_FOLDERS = {"node_modules", "Library", "Temp", "Logs", "UserSettings", "Build", "Builds"}
+
+
 def hidden(name):
     return name.startswith(".") or name.endswith("~")
 
@@ -121,7 +124,7 @@ def write_metas():
 
 def tracked_sources():
     for directory, folders, files in os.walk(ROOT):
-        folders[:] = [f for f in folders if not f.startswith(".") and f != "node_modules"]
+        folders[:] = [f for f in folders if not f.startswith(".") and f not in GENERATED_FOLDERS]
         for name in files:
             yield os.path.relpath(os.path.join(directory, name), ROOT)
 
