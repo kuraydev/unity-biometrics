@@ -11,7 +11,8 @@
 - Added `IsEnrollmentKeyValidAsync`.
 - iOS maps `LAErrorInvalidContext` to `Cancelled`.
 - The Biometrics Demo sample is a UI Toolkit screen instead of IMGUI: one biometric ring that shows the latest result, weak and passcode options, an enrollment-key card, a history sheet, light and dark themes, and Inter / JetBrains Mono fonts (OFL). It needs the UI Elements module.
-- The example project links the whole `Samples~/BiometricsDemo` folder and adds a **Capture Screens** menu that saves every demo state as a PNG.
+- The example project links the whole `Samples~/BiometricsDemo` folder and adds a **Capture Screens** menu that saves every demo state as a PNG, and a **Capture Motion** menu that records the demo flows as frame sequences.
+- README rewritten with animations and stills in `Documentation~/media`; `Tools~/package_check.py` verifies the files it references exist.
 
 ## 0.1.0
 

@@ -194,6 +194,18 @@ def check():
     if BANNED_WORDS.search(description):
         errors.append("product wording left in package.json")
 
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    for target in sorted(set(re.findall(r'(?:src|srcset)="([^"]+)"', readme))):
+        if not target.startswith("http") and not os.path.isfile(os.path.join(ROOT, target)):
+            errors.append("README references a missing file: " + target)
+    media = os.path.join(ROOT, "Documentation~", "media")
+    if os.path.isdir(media):
+        for name in sorted(os.listdir(media)):
+            if "Documentation~/media/" + name not in readme:
+                errors.append("unused media file: " + name)
+            if os.path.getsize(os.path.join(media, name)) > 3 * 1024 * 1024:
+                errors.append("media file over 3 MB: " + name)
+
     for error in errors:
         print(error)
     print("package check: %d assets, %d problems" % (len(expected), len(errors)))

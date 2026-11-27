@@ -1,15 +1,38 @@
-# unity-biometrics
+<h1 align="center">🔐 unity-biometrics</h1>
 
-Face ID, Touch ID, Optic ID and Android `BiometricPrompt` for Unity, as a Unity Package Manager package.
+<p align="center">Face ID, Touch ID, Optic ID and Android <code>BiometricPrompt</code> for Unity 6, as a Unity Package Manager package.<br>One typed result per prompt, enrollment-bound keys, a stub backend for the Editor.</p>
 
-- **Availability**: is a biometric there, which kind, and if not, why.
-- **Authenticate**: one prompt with a typed result. Strong biometrics only by default; weak biometrics (Android) and the device passcode / PIN are opt-in.
-- **Enrollment-bound keys**: create a key under a name you choose (needs one successful scan), check that it is still valid, delete it. Adding a face or fingerprint in Settings invalidates it.
-- **Never throws**: every call resolves a typed result. A prompt that never answers resolves `Timeout` and is dismissed.
-- **Main thread**: results are delivered on the Unity main thread.
-- **Editor stub**: in the Editor and on other platforms a configurable stub answers, so you can build flows without a device.
+<p align="center">
+  <img src="Documentation~/media/tap-success.webp" alt="The Biometrics Demo screen: tap the ring, the prompt is on screen and pulsing, then the ring turns into a green check" width="300">
+</p>
 
-## Install
+<p align="center"><sub>The Biometrics Demo sample running in the Unity Editor with the stub backend and a 1.3 second simulated prompt.</sub></p>
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](./LICENSE)
+[![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black.svg?style=for-the-badge&logo=unity)](https://unity.com/)
+[![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-blue.svg?style=for-the-badge)](#-install)
+
+## 🌟 Highlights
+
+- 🧬 **Strong biometrics by default**: weak biometrics (Android) and the device passcode / PIN are opt-in per call
+- 🔎 **Availability**: is a biometric there, which kind, and if not, why
+- 🛟 **Never throws**: every call resolves a typed result. A prompt that never answers resolves `Timeout` and is dismissed
+- 🔑 **Enrollment-bound keys**: create a key under a name you choose (needs one successful scan), check that it is still valid, delete it. Adding a face or fingerprint in Settings invalidates it
+- 🧵 **Main thread**: results are delivered on the Unity main thread, so `await` works in a `MonoBehaviour`
+- 🧪 **Editor stub**: in the Editor and on other platforms a configurable stub answers, so you can build flows without a device
+- 🧩 **No scene setup**: the Android helper activity, the permission, the `Info.plist` key and the Gradle flag are added by the package
+
+## 🤔 Why
+
+Native biometric prompts are two different APIs with different failure vocabularies. This package gives Unity one small async surface over both:
+
+1. One `Task` per call that always completes, with the same eight failure reasons on both platforms, so a game branches on `Reason` instead of parsing platform errors.
+2. Enrollment-bound keys, so a quick-unlock switch can turn itself off when someone adds a face or fingerprint after it was set up.
+3. A stub backend, so the same code runs in the Editor.
+
+It targets Unity 6 only. It has been run on one iPhone 12 by its author. The Android side has not been run on a device yet; it is covered by compile and unit checks only (see [Development](#-development)).
+
+## 📦 Install
 
 Package Manager → **+** → **Add package from git URL**:
 
@@ -29,7 +52,7 @@ Or in `Packages/manifest.json`:
 | iOS | 13+ (Unity minimum) |
 | Android | API 22+ to build, API 23+ for biometrics |
 
-## Setup
+## 🛠️ Setup
 
 ### iOS
 
@@ -51,7 +74,7 @@ Nothing to configure. The package ships an Android library (`Plugins/Android/Kur
 
 The prompt runs in that helper activity, so the current activity does not need to be a `FragmentActivity`. It works with `UnityPlayerActivity`, `UnityPlayerGameActivity`, and with Unity embedded in another Android app. A Gradle post-process step adds `android.useAndroidX=true` to `gradle.properties` when it is missing.
 
-## Quick start
+## 🚀 Quick start
 
 ```csharp
 using Kuraydev.Biometrics;
@@ -74,9 +97,9 @@ if (result.Success) Unlock();
 else if (result.Reason == BiometricFailureReason.Fallback) ShowPasswordScreen();
 ```
 
-## API
+## 📖 API
 
-All members are on the static `Biometrics` class (namespace `Kuraydev.Biometrics`). `Biometrics.Default` is the underlying `BiometricsClient`; every method below exists on it too.
+All members are on the static `Biometrics` class (namespace `Kuraydev.Biometrics`). `Biometrics.Default` is the underlying `BiometricsClient`; every method below except `SetNative` exists on it too.
 
 ```csharp
 Task<Availability> GetAvailabilityAsync(BiometricStrength strength = BiometricStrength.Strong);
@@ -132,6 +155,12 @@ On Android `BiometryType` comes from the device's hardware features; `Multiple` 
 | `Reason` | `BiometricFailureReason?`, set when `Success` is `false` |
 | `Message` | `string`, a platform diagnostic; do not branch on it or show it to users |
 
+<p align="center">
+  <img src="Documentation~/media/failure.webp" alt="The demo screen: tap the ring, the prompt is on screen, then the ring turns into a red cross labelled Lockout" width="260">
+</p>
+
+<p align="center"><sub>A failed prompt resolves <code>Success = false</code> with <code>Reason = Lockout</code>; the demo shows the reason and logs the call.</sub></p>
+
 | `BiometricFailureReason` | When |
 | --- | --- |
 | `Cancelled` | The user or system dismissed the prompt, the app went to the background, `Cancel()` was called, or the key was deleted while its prompt was open |
@@ -148,6 +177,12 @@ Only one prompt can be open at a time; a second call resolves `Busy`. The reason
 ### Enrollment-bound keys
 
 A key snapshots the biometric enrollment at the time it was created. It stays valid until a face or fingerprint is added or removed, then reports `Invalidated` from `GetEnrollmentKeyStatusAsync` once and is deleted.
+
+<p align="center">
+  <img src="Documentation~/media/key.webp" alt="The demo screen: create an enrollment-bound key, check its status, then authenticate with it" width="260">
+</p>
+
+<p align="center"><sub>Create a key (one prompt), check its status (no prompt), then authenticate bound to it. The key row goes from Missing to Valid.</sub></p>
 
 ```csharp
 const string Key = "com.example.app.quickUnlock";
@@ -202,7 +237,7 @@ So pass `"com.kuraydev.biometricgate"` as the key name to opt in:
 
 Any other key name keeps the two libraries independent. The native code is namespaced (`com.kuraydev.biometrics` Java package, `KDBiometrics` Objective-C class and `KDBiometrics_*` C symbols), so both libraries can be linked into the same app.
 
-## Editor and unsupported platforms
+## 🧪 Editor and unsupported platforms
 
 In the Editor and on platforms other than iOS and Android, `Biometrics` uses `StubBiometricsNative`. By default it reports Face ID as available and every prompt succeeds. Configure it to try other paths:
 
@@ -218,9 +253,26 @@ stub.SetKeyStatus("com.example.app.quickUnlock", EnrollmentKeyStatus.Invalidated
 
 `NeverAnswers = true` holds every prompt open (to try the timeout guard and `Cancel()`); `CompletePending(...)` answers it later. Implement `IBiometricsNative` yourself to plug in any other backend, or build a `BiometricsClient` directly for tests.
 
-## Sample
+## 🎛️ Sample
 
 Package Manager → Biometrics → Samples → **Biometrics Demo** → Import. Add the `BiometricsDemo` component to any GameObject and enter Play Mode or build to a device. The component builds its own UI Toolkit panel at runtime (no scene setup, no PanelSettings asset), so the project needs the built-in **UI Elements** module, which Unity 6 enables by default.
+
+<p align="center">
+  <img src="Documentation~/media/history.webp" alt="The demo screen: the History button opens a bottom sheet listing every call and its typed result" width="260">
+  &nbsp;&nbsp;
+  <img src="Documentation~/media/theme.webp" alt="The demo screen switching from the light theme to the dark theme and back" width="260">
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Documentation~/media/screen-dark.png">
+    <img src="Documentation~/media/screen-light.png" alt="The demo screen after a successful authentication, shown in the theme that matches your GitHub appearance" width="260">
+  </picture>
+</p>
+
+<p align="center"><sub>Left: the history sheet. Right: the theme switch. Below: the same screen as a still, light or dark to match your GitHub theme.</sub></p>
+
+All the media in this README is captured from the real demo screen in `Example~` by <b>Biometrics Example → Capture Motion</b> (the stub backend, a configurable simulated prompt delay, Play Mode in the Unity 6 Editor). It shows the Editor, not a device.
 
 - The big ring authenticates and then shows the latest result: a check, a cross, or a neutral or amber state for cancel, fallback, timeout and busy.
 - The chip above it shows availability; tap it to check again and log the result.
@@ -234,12 +286,12 @@ The screen is `Resources/BiometricsDemo/BiometricsDemo.uxml` and `BiometricsDemo
 
 A full Unity project that builds to a device with no setup lives in [`Example~`](Example~/README.md).
 
-## Testing on devices
+## 📱 Testing on devices
 
 - **iOS Simulator**: Features → Face ID → Enrolled, then Matching / Non-matching Face during a prompt. Toggle Enrolled off and on to invalidate a key. The app must be code signed for the Keychain to work.
 - **Android emulator**: set a PIN, add a fingerprint in Settings, then `adb -e emu finger touch 1` during a prompt. Add a second fingerprint to invalidate a key.
 
-## Development
+## 🧰 Development
 
 The package's own checks run with `bash Tools~/verify.sh`:
 
@@ -250,6 +302,6 @@ The package's own checks run with `bash Tools~/verify.sh`:
 
 `Tools~/package_check.py --write` creates `.meta` files for new assets. In a Unity project, the tests in `Tests/Editor` also run in the Test Runner once the package is listed under `testables`.
 
-## License
+## 📄 License
 
 MIT © [FreakyCoder](https://github.com/kuraydev)
