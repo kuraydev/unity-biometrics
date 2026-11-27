@@ -10,6 +10,8 @@
 - `CreateEnrollmentKeyAsync` ignores `Strength` and `AllowDeviceCredential`.
 - Added `IsEnrollmentKeyValidAsync`.
 - iOS maps `LAErrorInvalidContext` to `Cancelled`.
+- The Biometrics Demo sample is a UI Toolkit screen instead of IMGUI: one biometric ring that shows the latest result, weak and passcode options, an enrollment-key card, a history sheet, light and dark themes, and Inter / JetBrains Mono fonts (OFL). It needs the UI Elements module.
+- The example project links the whole `Samples~/BiometricsDemo` folder and adds a **Capture Screens** menu that saves every demo state as a PNG.
 
 ## 0.1.0
 

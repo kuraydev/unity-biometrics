@@ -7,7 +7,7 @@
   <ItemGroup>
     <Compile Include="$(PackageRoot)Runtime/**/*.cs" />
     <Compile Include="$(PackageRoot)Editor/**/*.cs" />
-    <Compile Include="$(PackageRoot)Example~/Assets/**/*.cs" Exclude="$(PackageRoot)Example~/Assets/Editor/**/*.cs" />
+    <Compile Include="$(PackageRoot)Samples~/BiometricsDemo/BiometricsDemoModel.cs" />
     <Compile Include="Stubs/*.cs" />
   </ItemGroup>
 </Project>

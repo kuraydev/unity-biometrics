@@ -29,7 +29,7 @@
   "samples": [
     {
       "displayName": "Biometrics Demo",
-      "description": "An IMGUI screen that checks availability, authenticates, and creates, checks and deletes an enrollment-bound key.",
+      "description": "A UI Toolkit screen with one big biometric target that shows the latest result, options for weak biometrics and the device passcode, an enrollment-bound key row and the result history in a bottom sheet.",
       "path": "Samples~/BiometricsDemo"
     }
   ]

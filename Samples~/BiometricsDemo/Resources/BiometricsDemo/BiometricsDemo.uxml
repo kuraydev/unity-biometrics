@@ -1,0 +1,112 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="BiometricsDemo.uss" />
+    <ui:VisualElement name="root" class="bio-root bio-light">
+        <ui:VisualElement name="safe" class="safe">
+            <ui:VisualElement name="wrap" class="wrap">
+                <ui:VisualElement class="top">
+                    <ui:Label text="Biometrics demo" class="top-title" />
+                    <ui:VisualElement class="top-actions">
+                        <ui:Button name="theme" class="pill theme">
+                            <ui:VisualElement name="theme-icon" class="icon icon-16 icon-moon" />
+                        </ui:Button>
+                        <ui:Button name="history" class="pill hist">
+                            <ui:VisualElement class="icon icon-16 icon-list" />
+                            <ui:Label text="History" class="hist-label" />
+                            <ui:Label name="history-count" text="0" class="count" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="hero" class="hero">
+                    <ui:Button name="status" class="chip-status b-neutral">
+                        <ui:VisualElement name="status-dot" class="badge-dot" />
+                        <ui:VisualElement name="status-alert" class="icon icon-15 icon-alert" />
+                        <ui:Label name="status-text" text="Checking…" class="chip-text" />
+                        <ui:Label name="status-reason" class="chip-reason mono" />
+                    </ui:Button>
+                    <ui:VisualElement class="ringwrap">
+                        <ui:VisualElement name="halo" class="halo" />
+                        <ui:Button name="ring" class="ring r-idle">
+                            <ui:VisualElement name="glyph" class="glyph icon-faceid-thin" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                    <ui:Label name="hero-title" text="Tap to authenticate" class="h-title" />
+                    <ui:Label name="hero-sub" class="h-sub" />
+                    <ui:VisualElement class="ctl">
+                        <ui:VisualElement name="opts" class="opts">
+                            <ui:Button name="weak" class="opt">
+                                <ui:VisualElement class="box">
+                                    <ui:VisualElement class="icon icon-12 icon-check-heavy box-check" />
+                                </ui:VisualElement>
+                                <ui:Label text="Weak" class="opt-label" />
+                                <ui:Label text="ANDROID" class="tag" />
+                            </ui:Button>
+                            <ui:Button name="passcode" class="opt gap-left">
+                                <ui:VisualElement class="box">
+                                    <ui:VisualElement class="icon icon-12 icon-check-heavy box-check" />
+                                </ui:VisualElement>
+                                <ui:Label text="Passcode / PIN" class="opt-label" />
+                            </ui:Button>
+                        </ui:VisualElement>
+                        <ui:Button name="cancel" class="cancel">
+                            <ui:Label text="Cancel prompt" class="cancel-label" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="card kcard">
+                    <ui:VisualElement class="khead">
+                        <ui:VisualElement class="icon icon-18 icon-key key-icon" />
+                        <ui:VisualElement class="grow">
+                            <ui:Label text="Enrollment-bound key" class="kt" />
+                            <ui:Label name="key-name" class="kn mono" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="key-badge" class="badge b-neutral">
+                            <ui:VisualElement class="badge-dot" />
+                            <ui:Label name="key-status" text="…" class="badge-text" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="kbtns">
+                        <ui:Button name="key-create" class="kb">
+                            <ui:VisualElement class="icon icon-18 icon-plus" />
+                            <ui:Label text="Create" class="kb-label" />
+                        </ui:Button>
+                        <ui:Button name="key-check" class="kb gap-left">
+                            <ui:VisualElement class="icon icon-18 icon-search" />
+                            <ui:Label text="Status" class="kb-label" />
+                        </ui:Button>
+                        <ui:Button name="key-auth" class="kb gap-left">
+                            <ui:VisualElement name="key-auth-icon" class="icon icon-18 icon-faceid" />
+                            <ui:Label text="Use key" class="kb-label" />
+                        </ui:Button>
+                        <ui:Button name="key-delete" class="kb gap-left danger">
+                            <ui:VisualElement class="icon icon-18 icon-trash" />
+                            <ui:Label text="Delete" class="kb-label" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="last" class="card last">
+                    <ui:VisualElement name="last-dot" class="dot t-neutral">
+                        <ui:VisualElement name="last-glyph" class="icon icon-15 icon-list" />
+                    </ui:VisualElement>
+                    <ui:Label name="last-text" text="No results yet" class="last-text" />
+                    <ui:Label name="last-time" class="mono last-time" />
+                    <ui:VisualElement name="last-chev" class="icon icon-16 icon-chev last-chev" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="scrim" class="scrim" />
+        <ui:VisualElement name="sheet" class="sheet">
+            <ui:VisualElement class="grab" />
+            <ui:VisualElement class="sh-head">
+                <ui:Label text="History" class="sh-title" />
+                <ui:Button name="clear" class="sh-clear">
+                    <ui:Label text="Clear" class="sh-clear-label" />
+                </ui:Button>
+                <ui:Button name="close" class="x">
+                    <ui:VisualElement class="icon icon-14 icon-x" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:ScrollView name="list" class="sh-list" />
+            <ui:VisualElement name="sheet-pad" class="sheet-pad" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

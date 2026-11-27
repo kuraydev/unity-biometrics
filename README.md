@@ -220,7 +220,17 @@ stub.SetKeyStatus("com.example.app.quickUnlock", EnrollmentKeyStatus.Invalidated
 
 ## Sample
 
-Package Manager → Biometrics → Samples → **Biometrics Demo** → Import. Add the `BiometricsDemo` component to any GameObject and enter Play Mode or build to a device. It checks availability, authenticates (with toggles for weak biometrics and the device passcode), and creates, checks, uses and deletes an enrollment-bound key.
+Package Manager → Biometrics → Samples → **Biometrics Demo** → Import. Add the `BiometricsDemo` component to any GameObject and enter Play Mode or build to a device. The component builds its own UI Toolkit panel at runtime (no scene setup, no PanelSettings asset), so the project needs the built-in **UI Elements** module, which Unity 6 enables by default.
+
+- The big ring authenticates and then shows the latest result: a check, a cross, or a neutral or amber state for cancel, fallback, timeout and busy.
+- The chip above it shows availability; tap it to check again and log the result.
+- **Weak** (Android) and **Passcode / PIN** set `Strength` and `AllowDeviceCredential` for the next prompt.
+- While a prompt is on screen the ring pulses and **Cancel prompt** calls `Biometrics.Cancel()`.
+- The key card creates, checks, uses and deletes an enrollment-bound key and shows its status.
+- **History** opens a bottom sheet with every call and its typed result.
+- Android follows the system light or dark theme. Unity does not expose the iOS appearance, so the moon / sun button switches themes and remembers the choice.
+
+The screen is `Resources/BiometricsDemo/BiometricsDemo.uxml` and `BiometricsDemo.uss`, set in Inter and JetBrains Mono (SIL Open Font License, licence files next to the fonts). The display logic lives in `BiometricsDemoModel.cs`, which has no Unity dependency.
 
 A full Unity project that builds to a device with no setup lives in [`Example~`](Example~/README.md).
 

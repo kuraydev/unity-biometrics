@@ -9,7 +9,8 @@
     <Compile Include="$(PackageRoot)Runtime/**/*.cs" />
     <Compile Include="$(PackageRoot)Editor/**/*.cs" />
     <Compile Include="$(PackageRoot)Tests/Editor/**/*.cs" />
-    <Compile Include="$(PackageRoot)Samples~/**/*.cs" />
+    <Compile Include="$(PackageRoot)Samples~/BiometricsDemo/BiometricsDemoModel.cs" />
+    <Compile Include="SampleTests/*.cs" />
     <Compile Include="Stubs/*.cs" />
   </ItemGroup>
   <ItemGroup>

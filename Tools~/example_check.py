@@ -42,7 +42,7 @@ else:
     resolved = os.path.normpath(os.path.join(EXAMPLE, "Packages", target[len("file:"):]))
     if resolved != ROOT:
         errors.append("manifest path resolves to %s, expected %s" % (resolved, ROOT))
-for module in ("com.unity.modules.imgui", "com.unity.modules.androidjni"):
+for module in ("com.unity.modules.imgui", "com.unity.modules.androidjni", "com.unity.modules.uielements"):
     if module not in dependencies:
         errors.append("manifest missing " + module)
 
@@ -66,7 +66,7 @@ build = read("ProjectSettings/EditorBuildSettings.asset")
 check_yaml_text("ProjectSettings/EditorBuildSettings.asset", build)
 
 guids = {}
-for directory, folders, files in os.walk(os.path.join(EXAMPLE, "Assets")):
+for directory, folders, files in os.walk(os.path.join(EXAMPLE, "Assets"), followlinks=True):
     for name in folders + files:
         full = os.path.join(directory, name)
         relative = os.path.relpath(full, EXAMPLE)
@@ -101,10 +101,13 @@ for path, guid in scenes:
     if not os.path.isfile(os.path.join(EXAMPLE, path)):
         errors.append("build scene missing: " + path)
 
-demo = os.path.join(EXAMPLE, "Assets", "Scripts", "BiometricsDemo.cs")
-shared = os.path.join(ROOT, "Samples~", "BiometricsDemo", "BiometricsDemo.cs")
-if not os.path.exists(demo) or os.path.realpath(demo) != os.path.realpath(shared):
-    errors.append("Assets/Scripts/BiometricsDemo.cs must link to Samples~/BiometricsDemo/BiometricsDemo.cs")
+demo = os.path.join(EXAMPLE, "Assets", "BiometricsDemo")
+shared = os.path.join(ROOT, "Samples~", "BiometricsDemo")
+if not os.path.islink(demo) or os.path.realpath(demo) != os.path.realpath(shared):
+    errors.append("Assets/BiometricsDemo must be a symlink to Samples~/BiometricsDemo")
+for name in ("BiometricsDemo.uxml", "BiometricsDemo.uss", "BiometricsDemoTheme.tss"):
+    if not os.path.isfile(os.path.join(shared, "Resources", "BiometricsDemo", name)):
+        errors.append("sample resource missing: " + name)
 
 for error in errors:
     print(error)

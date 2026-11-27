@@ -44,7 +44,11 @@ COMMENT_PATTERNS = {
     ".pro": re.compile(r"^\s*#"),
     ".sh": re.compile(r"^\s*#(?!!)"),
     ".py": re.compile(r"^\s*#"),
+    ".uss": re.compile(r"/\*|(^|[^:])//"),
+    ".tss": re.compile(r"/\*|(^|[^:])//"),
+    ".uxml": re.compile(r"<!--"),
 }
+BINARY = {".png", ".ttf", ".otf", ".jpg", ".asset"}
 
 
 def guid_for(relative):
@@ -170,7 +174,7 @@ def check():
         if pattern is None:
             continue
         for number, line in enumerate(open(os.path.join(ROOT, relative), encoding="utf-8"), 1):
-            if extension == ".xml" or extension in (".pro", ".sh", ".py"):
+            if extension in (".xml", ".uxml", ".pro", ".sh", ".py"):
                 hit = pattern.search(line)
             else:
                 hit = pattern.search(line.replace("http://", "").replace("https://", ""))
@@ -180,6 +184,8 @@ def check():
     product = ["Runtime", "Editor", "Plugins", "Samples~"]
     for relative in tracked_sources():
         if relative.split(os.sep)[0] not in product or relative.endswith(".meta"):
+            continue
+        if os.path.splitext(relative)[1].lower() in BINARY:
             continue
         text = open(os.path.join(ROOT, relative), encoding="utf-8").read()
         if BANNED_WORDS.search(text):
