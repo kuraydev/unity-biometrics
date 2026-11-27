@@ -35,7 +35,7 @@ def check_yaml_text(relative, text):
 
 manifest = json.loads(read("Packages/manifest.json"))
 dependencies = manifest.get("dependencies", {})
-target = dependencies.get("com.kuraydev.biometrics", "")
+target = dependencies.get("com.unitybiometrics", "")
 if not target.startswith("file:"):
     errors.append("manifest must reference the package by file:")
 else:
@@ -52,8 +52,8 @@ if not re.match(r"^m_EditorVersion: 6000\.\d+\.\d+f\d+\n", read("ProjectSettings
 settings = read("ProjectSettings/ProjectSettings.asset")
 check_yaml_text("ProjectSettings/ProjectSettings.asset", settings)
 for needle in (
-    "Android: com.kuraydev.biometricsexample",
-    "iPhone: com.kuraydev.biometricsexample",
+    "Android: com.unitybiometrics.example",
+    "iPhone: com.unitybiometrics.example",
     "AndroidMinSdkVersion: 25",
     "AndroidTargetArchitectures: 2",
 ):

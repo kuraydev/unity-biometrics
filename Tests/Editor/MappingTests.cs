@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-namespace Kuraydev.Biometrics.Tests
+namespace UnityBiometrics.Tests
 {
     public class MappingTests
     {

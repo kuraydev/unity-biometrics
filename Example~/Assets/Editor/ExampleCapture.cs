@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Kuraydev.Biometrics;
-using Kuraydev.Biometrics.Demo;
+using UnityBiometrics;
+using UnityBiometrics.Demo;
 using UnityEditor;
 using UnityEngine;
 

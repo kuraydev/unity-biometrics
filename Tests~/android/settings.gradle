@@ -14,6 +14,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "kuraydev-biometrics-harness"
+rootProject.name = "unitybiometrics-harness"
 include ":biometrics"
-project(":biometrics").projectDir = file("../../Plugins/Android/KuraydevBiometrics.androidlib")
+project(":biometrics").projectDir = file("../../Plugins/Android/UnityBiometrics.androidlib")

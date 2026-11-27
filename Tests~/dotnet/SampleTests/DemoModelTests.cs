@@ -1,8 +1,8 @@
 using System.Linq;
-using Kuraydev.Biometrics.Demo;
+using UnityBiometrics.Demo;
 using NUnit.Framework;
 
-namespace Kuraydev.Biometrics.Tests
+namespace UnityBiometrics.Tests
 {
     public class DemoModelTests
     {

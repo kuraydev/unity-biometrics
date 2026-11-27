@@ -1,3 +1,3 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("Kuraydev.Biometrics.Tests")]
+[assembly: InternalsVisibleTo("UnityBiometrics.Tests")]

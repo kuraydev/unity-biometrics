@@ -1,5 +1,5 @@
 {
-  "name": "com.kuraydev.biometrics",
+  "name": "com.unitybiometrics",
   "version": "0.1.0",
   "displayName": "Biometrics",
   "description": "Face ID, Touch ID, Optic ID and Android BiometricPrompt for Unity. Availability checks, authentication with typed results that never throw, a timeout guard, optional device passcode and weak biometrics, and enrollment-bound keys that detect when a face or fingerprint is added.",

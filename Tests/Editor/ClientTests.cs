@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 
-namespace Kuraydev.Biometrics.Tests
+namespace UnityBiometrics.Tests
 {
     public class ClientTests
     {

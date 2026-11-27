@@ -7,7 +7,7 @@ A ready-to-build Unity project that shows the real Face ID, Touch ID and Biometr
 1. In Unity Hub, **Add → Add project from disk** and pick this `Example~` folder. Use Unity 6 (6000.3.16f1 or newer).
 2. **File → Build Settings**, switch to **Android** or **iOS**, then **Build And Run** with a device connected.
 3. iOS: pick your signing team in Player Settings first. The `NSFaceIDUsageDescription` key is added to `Info.plist` by the package's post-process step.
-4. Android: the bundle id is `com.kuraydev.biometricsexample`, minimum API 25, IL2CPP, ARM64.
+4. Android: the bundle id is `com.unitybiometrics.example`, minimum API 25, IL2CPP, ARM64.
 5. Or use the **Biometrics Example** menu (**Build iOS** / **Build Android**), which writes to `Build/`. Set `BIOMETRICS_EXAMPLE_TEAM` to your Apple team id to sign the iOS build automatically.
 
 ## What to try

@@ -1,6 +1,6 @@
 using System;
 
-namespace Kuraydev.Biometrics.Editor
+namespace UnityBiometrics.Editor
 {
     internal static class BuildFileEdits
     {

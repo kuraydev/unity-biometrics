@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Kuraydev.Biometrics
+namespace UnityBiometrics
 {
     public sealed class StubBiometricsNative : IBiometricsNative
     {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Kuraydev.Biometrics
+namespace UnityBiometrics
 {
     public enum BiometryType
     {

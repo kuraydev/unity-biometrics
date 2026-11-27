@@ -1,4 +1,4 @@
-package com.kuraydev.biometrics;
+package com.unitybiometrics;
 
 import android.os.Bundle;
 
@@ -7,7 +7,7 @@ import androidx.fragment.app.FragmentActivity;
 
 public final class BiometricsActivity extends FragmentActivity {
 
-  static final String EXTRA_SESSION = "com.kuraydev.biometrics.session";
+  static final String EXTRA_SESSION = "com.unitybiometrics.session";
 
   private long sessionId = -1;
 

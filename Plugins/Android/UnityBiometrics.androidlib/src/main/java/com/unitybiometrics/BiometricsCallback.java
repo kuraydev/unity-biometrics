@@ -1,4 +1,4 @@
-package com.kuraydev.biometrics;
+package com.unitybiometrics;
 
 public interface BiometricsCallback {
 

@@ -2,12 +2,12 @@
 using System;
 using UnityEngine;
 
-namespace Kuraydev.Biometrics
+namespace UnityBiometrics
 {
     internal sealed class AndroidBiometricsNative : IBiometricsNative
     {
-        const string BridgeClass = "com.kuraydev.biometrics.Biometrics";
-        const string CallbackInterface = "com.kuraydev.biometrics.BiometricsCallback";
+        const string BridgeClass = "com.unitybiometrics.Biometrics";
+        const string CallbackInterface = "com.unitybiometrics.BiometricsCallback";
 
         sealed class Callback : AndroidJavaProxy
         {

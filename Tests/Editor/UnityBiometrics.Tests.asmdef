@@ -1,9 +1,9 @@
 {
-    "name": "Kuraydev.Biometrics.Tests",
-    "rootNamespace": "Kuraydev.Biometrics.Tests",
+    "name": "UnityBiometrics.Tests",
+    "rootNamespace": "UnityBiometrics.Tests",
     "references": [
-        "Kuraydev.Biometrics",
-        "Kuraydev.Biometrics.Editor",
+        "UnityBiometrics",
+        "UnityBiometrics.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

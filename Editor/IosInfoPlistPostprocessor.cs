@@ -6,7 +6,7 @@ using System.IO;
 using UnityEditor.iOS.Xcode;
 #endif
 
-namespace Kuraydev.Biometrics.Editor
+namespace UnityBiometrics.Editor
 {
     internal sealed class IosInfoPlistPostprocessor : IPostprocessBuildWithReport
     {

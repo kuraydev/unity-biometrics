@@ -1,4 +1,4 @@
-package com.kuraydev.biometrics;
+package com.unitybiometrics;
 
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;

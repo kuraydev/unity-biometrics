@@ -4,11 +4,11 @@
 
   <application>
     <activity
-      android:name="com.kuraydev.biometrics.BiometricsActivity"
+      android:name="com.unitybiometrics.BiometricsActivity"
       android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
       android:excludeFromRecents="true"
       android:exported="false"
-      android:theme="@style/KuraydevBiometrics.Translucent" />
+      android:theme="@style/UnityBiometrics.Translucent" />
   </application>
 
 </manifest>

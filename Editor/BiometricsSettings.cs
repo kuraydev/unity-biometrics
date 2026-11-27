@@ -1,9 +1,9 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Kuraydev.Biometrics.Editor
+namespace UnityBiometrics.Editor
 {
-    [CreateAssetMenu(fileName = "BiometricsSettings", menuName = "Kuraydev/Biometrics Settings")]
+    [CreateAssetMenu(fileName = "BiometricsSettings", menuName = "UnityBiometrics/Biometrics Settings")]
     public sealed class BiometricsSettings : ScriptableObject
     {
         public const string DefaultFaceIdUsageDescription = "This app uses Face ID to confirm it is you.";

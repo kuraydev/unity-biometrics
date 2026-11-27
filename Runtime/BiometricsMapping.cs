@@ -1,4 +1,4 @@
-namespace Kuraydev.Biometrics
+namespace UnityBiometrics
 {
     internal static class BiometricsMapping
     {

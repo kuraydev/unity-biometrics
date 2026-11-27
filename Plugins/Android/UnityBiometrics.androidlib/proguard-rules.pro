@@ -1,0 +1,3 @@
+-keep class com.unitybiometrics.Biometrics { public *; }
+-keep interface com.unitybiometrics.BiometricsCallback { *; }
+-keep class com.unitybiometrics.BiometricsActivity

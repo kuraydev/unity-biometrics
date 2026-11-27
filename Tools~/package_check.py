@@ -5,7 +5,7 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PACKAGE_NAME = "com.kuraydev.biometrics"
+PACKAGE_NAME = "com.unitybiometrics"
 TAIL = "  userData: \n  assetBundleName: \n  assetBundleVariant: \n"
 
 PLUGIN_HEAD = (

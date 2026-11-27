@@ -1,4 +1,4 @@
-package com.kuraydev.biometrics;
+package com.unitybiometrics;
 
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.UserNotAuthenticatedException;

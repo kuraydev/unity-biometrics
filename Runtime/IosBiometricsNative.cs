@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using AOT;
 
-namespace Kuraydev.Biometrics
+namespace UnityBiometrics
 {
     internal sealed class IosBiometricsNative : IBiometricsNative
     {
@@ -13,10 +13,10 @@ namespace Kuraydev.Biometrics
         delegate void StatusCallback(int requestId, string status);
 
         [DllImport("__Internal")]
-        static extern void KDBiometrics_GetAvailability(int requestId, AvailabilityCallback callback);
+        static extern void UBBiometrics_GetAvailability(int requestId, AvailabilityCallback callback);
 
         [DllImport("__Internal")]
-        static extern void KDBiometrics_Authenticate(
+        static extern void UBBiometrics_Authenticate(
             int requestId,
             string title,
             string subtitle,
@@ -27,7 +27,7 @@ namespace Kuraydev.Biometrics
             ResultCallback callback);
 
         [DllImport("__Internal")]
-        static extern void KDBiometrics_CreateEnrollmentKey(
+        static extern void UBBiometrics_CreateEnrollmentKey(
             int requestId,
             string keyName,
             string title,
@@ -37,13 +37,13 @@ namespace Kuraydev.Biometrics
             ResultCallback callback);
 
         [DllImport("__Internal")]
-        static extern void KDBiometrics_GetEnrollmentKeyStatus(int requestId, string keyName, StatusCallback callback);
+        static extern void UBBiometrics_GetEnrollmentKeyStatus(int requestId, string keyName, StatusCallback callback);
 
         [DllImport("__Internal")]
-        static extern void KDBiometrics_DeleteEnrollmentKey(int requestId, string keyName, StatusCallback callback);
+        static extern void UBBiometrics_DeleteEnrollmentKey(int requestId, string keyName, StatusCallback callback);
 
         [DllImport("__Internal")]
-        static extern void KDBiometrics_Cancel();
+        static extern void UBBiometrics_Cancel();
 
         static readonly AvailabilityCallback OnAvailabilityDelegate = OnAvailability;
         static readonly ResultCallback OnResultDelegate = OnResult;
@@ -54,12 +54,12 @@ namespace Kuraydev.Biometrics
 
         public void GetAvailability(bool strong, Action<NativeAvailability> done)
         {
-            KDBiometrics_GetAvailability(Register(done), OnAvailabilityDelegate);
+            UBBiometrics_GetAvailability(Register(done), OnAvailabilityDelegate);
         }
 
         public void Authenticate(NativePrompt prompt, Action<NativeResult> done)
         {
-            KDBiometrics_Authenticate(
+            UBBiometrics_Authenticate(
                 Register(done),
                 prompt.Title,
                 prompt.Subtitle,
@@ -72,7 +72,7 @@ namespace Kuraydev.Biometrics
 
         public void CreateEnrollmentKey(string keyName, NativePrompt prompt, Action<NativeResult> done)
         {
-            KDBiometrics_CreateEnrollmentKey(
+            UBBiometrics_CreateEnrollmentKey(
                 Register(done),
                 keyName,
                 prompt.Title,
@@ -84,18 +84,18 @@ namespace Kuraydev.Biometrics
 
         public void GetEnrollmentKeyStatus(string keyName, Action<string> done)
         {
-            KDBiometrics_GetEnrollmentKeyStatus(Register(done), keyName, OnStatusDelegate);
+            UBBiometrics_GetEnrollmentKeyStatus(Register(done), keyName, OnStatusDelegate);
         }
 
         public void DeleteEnrollmentKey(string keyName, Action done)
         {
             Action<string> finished = _ => done();
-            KDBiometrics_DeleteEnrollmentKey(Register(finished), keyName, OnStatusDelegate);
+            UBBiometrics_DeleteEnrollmentKey(Register(finished), keyName, OnStatusDelegate);
         }
 
         public void Cancel()
         {
-            KDBiometrics_Cancel();
+            UBBiometrics_Cancel();
         }
 
         static int Register(Delegate done)

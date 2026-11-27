@@ -43,7 +43,7 @@ https://github.com/kuraydev/unity-biometrics.git
 Or in `Packages/manifest.json`:
 
 ```json
-"com.kuraydev.biometrics": "https://github.com/kuraydev/unity-biometrics.git#v0.1.0"
+"com.unitybiometrics": "https://github.com/kuraydev/unity-biometrics.git#v0.1.0"
 ```
 
 | Requirement | Version |
@@ -58,26 +58,26 @@ Or in `Packages/manifest.json`:
 
 Nothing to do for a regular Unity iOS build. A post-process step adds `NSFaceIDUsageDescription` to the generated `Info.plist` when it is missing (iOS terminates the app the first time Face ID is evaluated without it).
 
-To change the text, create **Assets → Create → Kuraydev → Biometrics Settings** and edit *Face ID Usage Description*, or untick *Add Face ID Usage Description* to manage the key yourself.
+To change the text, create **Assets → Create → UnityBiometrics → Biometrics Settings** and edit *Face ID Usage Description*, or untick *Add Face ID Usage Description* to manage the key yourself.
 
-The plugin is `Plugins/iOS/KDBiometrics.mm`, compiled with ARC and linked against `LocalAuthentication` and `Security` through its import settings.
+The plugin is `Plugins/iOS/UBBiometrics.mm`, compiled with ARC and linked against `LocalAuthentication` and `Security` through its import settings.
 
 **Unity as a Library**: when Unity is embedded in another iOS app, the host app's `Info.plist` is the one iOS reads. The post-process step only edits Unity's generated project, so add `NSFaceIDUsageDescription` to the host app yourself.
 
 ### Android
 
-Nothing to configure. The package ships an Android library (`Plugins/Android/KuraydevBiometrics.androidlib`) that declares:
+Nothing to configure. The package ships an Android library (`Plugins/Android/UnityBiometrics.androidlib`) that declares:
 
 - the `android.permission.USE_BIOMETRIC` permission,
 - the `androidx.biometric:biometric:1.1.0` dependency,
-- a transparent `com.kuraydev.biometrics.BiometricsActivity` that hosts the prompt.
+- a transparent `com.unitybiometrics.BiometricsActivity` that hosts the prompt.
 
 The prompt runs in that helper activity, so the current activity does not need to be a `FragmentActivity`. It works with `UnityPlayerActivity`, `UnityPlayerGameActivity`, and with Unity embedded in another Android app. A Gradle post-process step adds `android.useAndroidX=true` to `gradle.properties` when it is missing.
 
 ## 🚀 Quick start
 
 ```csharp
-using Kuraydev.Biometrics;
+using UnityBiometrics;
 
 var availability = await Biometrics.GetAvailabilityAsync();
 if (!availability.Available)
@@ -99,7 +99,7 @@ else if (result.Reason == BiometricFailureReason.Fallback) ShowPasswordScreen();
 
 ## 📖 API
 
-All members are on the static `Biometrics` class (namespace `Kuraydev.Biometrics`). `Biometrics.Default` is the underlying `BiometricsClient`; every method below except `SetNative` exists on it too.
+All members are on the static `Biometrics` class (namespace `UnityBiometrics`). `Biometrics.Default` is the underlying `BiometricsClient`; every method below except `SetNative` exists on it too.
 
 ```csharp
 Task<Availability> GetAvailabilityAsync(BiometricStrength strength = BiometricStrength.Strong);
@@ -235,7 +235,7 @@ So pass `"com.kuraydev.biometricgate"` as the key name to opt in:
 - `CreateEnrollmentKeyAsync` / `DeleteEnrollmentKeyAsync` with that name are the React Native `enable()` / `disable()`.
 - `AuthenticateAsync` with `EnrollmentKey = "com.kuraydev.biometricgate"` is the React Native `authenticate()`; an `Error` whose message says no enrollment key exists corresponds to its `notEnabled`.
 
-Any other key name keeps the two libraries independent. The native code is namespaced (`com.kuraydev.biometrics` Java package, `KDBiometrics` Objective-C class and `KDBiometrics_*` C symbols), so both libraries can be linked into the same app.
+Any other key name keeps the two libraries independent. The native code is namespaced (`com.unitybiometrics` Java package, `UBBiometrics` Objective-C class and `UBBiometrics_*` C symbols), so both libraries can be linked into the same app.
 
 ## 🧪 Editor and unsupported platforms
 

@@ -2,7 +2,7 @@
 using System.IO;
 using UnityEditor.Android;
 
-namespace Kuraydev.Biometrics.Editor
+namespace UnityBiometrics.Editor
 {
     internal sealed class AndroidGradlePostprocessor : IPostGenerateGradleAndroidProject
     {

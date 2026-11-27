@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Kuraydev.Biometrics;
+using UnityBiometrics;
 
-namespace Kuraydev.Biometrics.Demo
+namespace UnityBiometrics.Demo
 {
     public enum DemoTone
     {

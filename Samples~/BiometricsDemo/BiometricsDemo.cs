@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
-using Kuraydev.Biometrics;
-using Kuraydev.Biometrics.Demo;
+using UnityBiometrics;
+using UnityBiometrics.Demo;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Debug = UnityEngine.Debug;
@@ -12,7 +12,7 @@ using Debug = UnityEngine.Debug;
 public sealed class BiometricsDemo : MonoBehaviour
 {
     const string ResourceRoot = "BiometricsDemo/";
-    const string ThemeKey = "Kuraydev.BiometricsDemo.Theme";
+    const string ThemeKey = "UnityBiometrics.BiometricsDemo.Theme";
     const int FrameDelayMs = 32;
     const int HaloPeriodMs = 1400;
 

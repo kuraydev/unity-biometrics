@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Kuraydev.Biometrics
+namespace UnityBiometrics
 {
     public sealed class BiometricsClient
     {

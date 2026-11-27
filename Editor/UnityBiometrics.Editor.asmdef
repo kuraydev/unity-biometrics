@@ -1,8 +1,12 @@
 {
-    "name": "Kuraydev.Biometrics",
-    "rootNamespace": "Kuraydev.Biometrics",
-    "references": [],
-    "includePlatforms": [],
+    "name": "UnityBiometrics.Editor",
+    "rootNamespace": "UnityBiometrics.Editor",
+    "references": [
+        "UnityBiometrics"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

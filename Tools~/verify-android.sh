@@ -55,7 +55,7 @@ run_gradle() {
     -g "$BUILD/gradle-home" \
     --project-cache-dir "$BUILD/android/project-cache-$gradle_version" \
     -PagpVersion="$agp_version" \
-    -PkuraydevBiometricsResDir="$RES_WITHOUT_META" \
+    -PunityBiometricsResDir="$RES_WITHOUT_META" \
     --no-daemon --console=plain --warning-mode=summary \
     "$@"
 }
@@ -63,7 +63,7 @@ run_gradle() {
 RES_WITHOUT_META="$BUILD/android/res-without-meta"
 rm -rf "$RES_WITHOUT_META"
 mkdir -p "$RES_WITHOUT_META"
-rsync -a --exclude "*.meta" "$ROOT/Plugins/Android/KuraydevBiometrics.androidlib/res/" "$RES_WITHOUT_META/"
+rsync -a --exclude "*.meta" "$ROOT/Plugins/Android/UnityBiometrics.androidlib/res/" "$RES_WITHOUT_META/"
 
 run_gradle 8.7 8.3.2 :biometrics:testDebugUnitTest :biometrics:assembleRelease
 echo "Android library built and unit-tested with AGP 8.3.2 (Unity 6 toolchain)"

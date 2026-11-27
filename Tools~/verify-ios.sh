@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/.build/ios"
-SOURCE="$ROOT/Plugins/iOS/KDBiometrics.mm"
+SOURCE="$ROOT/Plugins/iOS/UBBiometrics.mm"
 BRIDGE="$ROOT/Runtime/IosBiometricsNative.cs"
 MIN_IOS="13.0"
 mkdir -p "$OUT"
@@ -22,11 +22,11 @@ compile() {
     "$OUT/$name.o" -o "$OUT/lib$name.dylib"
 }
 
-compile iphoneos "arm64-apple-ios$MIN_IOS" KDBiometrics-device
-compile iphonesimulator "arm64-apple-ios$MIN_IOS-simulator" KDBiometrics-simulator
+compile iphoneos "arm64-apple-ios$MIN_IOS" UBBiometrics-device
+compile iphonesimulator "arm64-apple-ios$MIN_IOS-simulator" UBBiometrics-simulator
 
-EXPORTS="$(xcrun nm -gU "$OUT/libKDBiometrics-device.dylib")"
-IMPORTS="$(sed -n 's/.*static extern void \(KDBiometrics_[A-Za-z]*\)(.*/\1/p' "$BRIDGE")"
+EXPORTS="$(xcrun nm -gU "$OUT/libUBBiometrics-device.dylib")"
+IMPORTS="$(sed -n 's/.*static extern void \(UBBiometrics_[A-Za-z]*\)(.*/\1/p' "$BRIDGE")"
 if [ -z "$IMPORTS" ]; then
   echo "no DllImport entry points found in $BRIDGE"
   exit 1
