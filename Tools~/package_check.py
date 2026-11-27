@@ -198,6 +198,24 @@ def check():
     for target in sorted(set(re.findall(r'(?:src|srcset)="([^"]+)"', readme))):
         if not target.startswith("http") and not os.path.isfile(os.path.join(ROOT, target)):
             errors.append("README references a missing file: " + target)
+    section = re.search(r"^## [^\n]*AI agent[^\n]*\n(.*?)(?=^## )", readme, re.MULTILINE | re.DOTALL)
+    if not section:
+        errors.append("README has no AI agent section")
+    else:
+        guides = sorted(set(re.findall(r"Documentation~/[A-Za-z0-9._/-]+\.md", section.group(1))))
+        if not guides:
+            errors.append("README agent section does not point at a guide file")
+        for guide in guides:
+            if not os.path.isfile(os.path.join(ROOT, guide)):
+                errors.append("README agent section points at a missing guide: " + guide)
+        install = re.search(r"^## [^\n]*Install", readme, re.MULTILINE)
+        if install and install.start() < section.start():
+            errors.append("README agent section must come before Install")
+    llms = os.path.join(ROOT, "llms.txt")
+    if os.path.isfile(llms):
+        for target in sorted(set(re.findall(r"\]\(([^)#]+)\)", open(llms, encoding="utf-8").read()))):
+            if not target.startswith("http") and not os.path.exists(os.path.join(ROOT, target)):
+                errors.append("llms.txt links to a missing file: " + target)
     media = os.path.join(ROOT, "Documentation~", "media")
     if os.path.isdir(media):
         for name in sorted(os.listdir(media)):

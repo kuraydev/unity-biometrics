@@ -1,0 +1,30 @@
+# unity-biometrics
+
+> Face ID, Touch ID, Optic ID and Android BiometricPrompt for Unity 6 as a UPM package (`com.unitybiometrics`, namespace `UnityBiometrics`). Every call returns a typed result and never throws, strong biometrics are the default, enrollment-bound keys detect when a face or fingerprint is added, and a stub backend runs the same code in the Editor. The package adds the Android helper activity, the `USE_BIOMETRIC` permission, the AndroidX dependency and the iOS `NSFaceIDUsageDescription` key itself. Unity 6 only; iOS and Android.
+
+If you are integrating this package into a Unity project, read the integration guide first and follow it.
+
+## Docs
+
+- [Integration guide for agents](Documentation~/agent-integration.md): preconditions, ordered install steps, what the package configures, usage, decision rules, verification checklist
+- [README](README.md): install, setup, API tables, enrollment keys, stub backend, sample
+- [Changelog](CHANGELOG.md)
+
+## Public API source
+
+- [Runtime/Biometrics.cs](Runtime/Biometrics.cs): the static `Biometrics` class
+- [Runtime/BiometricsClient.cs](Runtime/BiometricsClient.cs): the client behind it, timeouts and delivery
+- [Runtime/Types.cs](Runtime/Types.cs): `Availability`, `BiometricResult`, `AuthenticateOptions` and the enums
+- [Runtime/BiometricsMapping.cs](Runtime/BiometricsMapping.cs): option and key-name validation
+- [Runtime/Native.cs](Runtime/Native.cs): `IBiometricsNative` and its data types
+- [Runtime/StubBiometricsNative.cs](Runtime/StubBiometricsNative.cs): the Editor stub
+- [Editor/BiometricsSettings.cs](Editor/BiometricsSettings.cs): the Face ID usage text asset
+
+## Sample
+
+- [Samples~/BiometricsDemo/BiometricsDemo.cs](Samples~/BiometricsDemo/BiometricsDemo.cs): a complete UI Toolkit caller
+- [Example~/README.md](Example~/README.md): a Unity project that builds the sample to a device
+
+## Repository
+
+- [AGENTS.md](AGENTS.md): layout, verify command and repo rules for agents working on this repo

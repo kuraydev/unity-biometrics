@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an agent integration path: an "Integrate with an AI agent" section at the top of the README with a copy-paste prompt, `Documentation~/agent-integration.md` (a step-by-step guide for coding agents), `llms.txt` and `AGENTS.md`. `Tools~/package_check.py` fails when the README's agent section points at a missing guide or `llms.txt` links to a missing file.
+
 - Breaking: the package id is now `com.unitybiometrics` (was `com.kuraydev.biometrics`), the C# namespace and assembly names are `UnityBiometrics` (was `Kuraydev.Biometrics`), and the Android Java package is `com.unitybiometrics` (was `com.kuraydev.biometrics`). The Android library folder is `UnityBiometrics.androidlib`, the iOS plugin and its symbols use the `UB` prefix, and the example bundle id is `com.unitybiometrics.example`. Update `Packages/manifest.json`, `using` directives, assembly definition references and any ProGuard rules that name the old package.
 - Breaking: `BiometricFailureReason` is now `Cancelled`, `Fallback`, `Lockout`, `Unavailable`, `Unsupported`, `Timeout`, `Busy`, `Error`, the same set as react-native-biometrics-kit. `Invalidated` and `KeyMissing` are removed; a key-bound `AuthenticateAsync` reports them as `Error` with a message, and `GetEnrollmentKeyStatusAsync` still returns `Invalidated` / `Missing`.
 - A prompt that never answers resolves `Timeout` (was `Error`); a second prompt resolves `Busy` (was `Error`).
