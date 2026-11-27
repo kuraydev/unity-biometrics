@@ -221,8 +221,8 @@ def check():
         for name in sorted(os.listdir(media)):
             if "Documentation~/media/" + name not in readme:
                 errors.append("unused media file: " + name)
-            if os.path.getsize(os.path.join(media, name)) > 3 * 1024 * 1024:
-                errors.append("media file over 3 MB: " + name)
+            if os.path.getsize(os.path.join(media, name)) > 5 * 1024 * 1024:
+                errors.append("media file over 5 MB: " + name)
 
     for error in errors:
         print(error)

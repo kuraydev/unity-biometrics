@@ -1,19 +1,21 @@
-<h1 align="center">🔐 unity-biometrics</h1>
+<p align="center">
+  <img src="Documentation~/media/banner.png" alt="unity-biometrics for Unity 6: Face ID, Touch ID and Android fingerprint in one call that never throws" width="100%">
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge"></a>
+  <a href="https://unity.com/"><img alt="Unity 6000.0+" src="https://img.shields.io/badge/Unity-6000.0%2B-black.svg?style=for-the-badge&logo=unity"></a>
+  <a href="#-install"><img alt="Platform: iOS and Android" src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-blue.svg?style=for-the-badge"></a>
+</p>
 
 <p align="center">Face ID, Touch ID, Optic ID and Android <code>BiometricPrompt</code> for Unity 6, as a Unity Package Manager package.<br>One typed result per prompt, enrollment-bound keys, a stub backend for the Editor.</p>
 
+---
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="Documentation~/media/hero-dark.webp">
-    <img src="Documentation~/media/hero-light.webp" alt="A phone running the Biometrics Demo: a tap on the ring, a Face ID prompt scans and resolves to a check, the ring turns green and the result lands in the history" width="360">
-  </picture>
+  <img src="Documentation~/media/demo.gif" alt="Four chapters: one call shows the system prompt and returns a typed result; every failure is a typed reason; an enrollment-bound key is invalidated when a new face is added; install and integrate with an AI agent" width="100%">
+  <br><sub><b>See how it works:</b> one call, a typed result, a typed reason for every failure, and enrollment-bound keys. The C# is the real API; the phone, the Face ID prompt and the Settings card are a sketch.</sub>
 </p>
-
-<p align="center"><sub>An illustration of the flow in the Biometrics Demo sample. The Face ID prompt is drawn for this animation; on a device the system shows its own.</sub></p>
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](./LICENSE)
-[![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black.svg?style=for-the-badge&logo=unity)](https://unity.com/)
-[![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-blue.svg?style=for-the-badge)](#-install)
 
 ## 🌟 Highlights
 
