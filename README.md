@@ -37,7 +37,7 @@ It targets Unity 6 only. It has been run on one iPhone 12 by its author. The And
 Most developers will have a coding agent (Claude Code, Cursor, Codex, Copilot and similar) wire this in, so that is the first route. Give your agent this prompt:
 
 ```
-Integrate the unity-biometrics package (com.unitybiometrics) into this Unity project. Read its agent integration guide first and follow it step by step: Library/PackageCache/com.unitybiometrics@*/Documentation~/agent-integration.md. When you finish, report the result of every item in the guide's verification checklist, and say which items you could not run.
+Integrate the unity-biometrics package (com.unitybiometrics, https://github.com/kuraydev/unity-biometrics) into this Unity project. Read its agent integration guide first and follow it step by step. Fetch the guide from https://raw.githubusercontent.com/kuraydev/unity-biometrics/main/Documentation~/agent-integration.md. If you cannot fetch it, add "com.unitybiometrics": "https://github.com/kuraydev/unity-biometrics.git" to Packages/manifest.json, let Unity resolve packages, and read Library/PackageCache/com.unitybiometrics@*/Documentation~/agent-integration.md instead. When you finish, report the result of every item in the guide's verification checklist, and say which items you could not run.
 ```
 
 Where the agent finds the guide:
@@ -46,8 +46,6 @@ Where the agent finds the guide:
 | --- | --- |
 | `Library/PackageCache/com.unitybiometrics@<hash>/Documentation~/agent-integration.md` | After the package is in the project (for an embedded or local package, the folder under `Packages/` or the path in `manifest.json`) |
 | `https://raw.githubusercontent.com/kuraydev/unity-biometrics/main/Documentation~/agent-integration.md` | The repo is private for now, so this URL works once it is public |
-
-If the package is not in the project yet, add it first (see [Install](#-install)) so the agent can read the file from the package.
 
 The agent adds the package to `Packages/manifest.json`, checks the Unity, Android and iOS preconditions, writes the calls with the app's own fallback path, and sets the Face ID text. To verify its work, check that the project compiles, that the Android and iOS player builds succeed, and read its checklist report. Real prompts still need a device or simulator, which the agent cannot check for you.
 
