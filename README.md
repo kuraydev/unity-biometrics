@@ -50,7 +50,7 @@ Where the agent finds the guide:
 | Pointer | When it works |
 | --- | --- |
 | `Library/PackageCache/com.unitybiometrics@<hash>/Documentation~/agent-integration.md` | After the package is in the project (for an embedded or local package, the folder under `Packages/` or the path in `manifest.json`) |
-| `https://raw.githubusercontent.com/kuraydev/unity-biometrics/main/Documentation~/agent-integration.md` | The repo is private for now, so this URL works once it is public |
+| `https://raw.githubusercontent.com/kuraydev/unity-biometrics/main/Documentation~/agent-integration.md` | Always, from anywhere |
 
 The agent adds the package to `Packages/manifest.json`, checks the Unity, Android and iOS preconditions, writes the calls with the app's own fallback path, and sets the Face ID text. To verify its work, check that the project compiles, that the Android and iOS player builds succeed, and read its checklist report. Real prompts still need a device or simulator, which the agent cannot check for you.
 

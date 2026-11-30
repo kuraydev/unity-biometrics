@@ -30,7 +30,7 @@ If the project targets only one platform, the other platform's checks do not app
 2. Let Unity resolve the package (open the Editor, or run it in batch mode). Do not copy package files into `Assets/`.
 3. Add nothing to the scene. There is no prefab and no component to place.
 
-The package is private on GitHub until the maintainer makes it public. If the git URL fails to resolve with an authentication error, report that; do not substitute another source.
+If the git URL fails to resolve, report the error; do not substitute another source.
 
 ## 3. What the package configures by itself
 
