@@ -35,7 +35,7 @@ Native biometric prompts are two different APIs with different failure vocabular
 2. Enrollment-bound keys, so a quick-unlock switch can turn itself off when someone adds a face or fingerprint after it was set up.
 3. A stub backend, so the same code runs in the Editor.
 
-It targets Unity 6 only. It has been run on one iPhone 12 by its author. The Android side has not been run on a device yet; it is covered by compile and unit checks only (see [Development](#-development)).
+It targets Unity 6 only. It has been run on one iPhone 12 by its author. On Android the example project has been exported from Unity 6 and built into an APK, but not run on a device or emulator yet; the rest is covered by compile and unit checks (see [Development](#-development)).
 
 ## 🤖 Integrate with an AI agent
 
@@ -96,7 +96,9 @@ Nothing to configure. The package ships an Android library (`Plugins/Android/Uni
 - the `androidx.biometric:biometric:1.1.0` dependency,
 - a transparent `com.unitybiometrics.BiometricsActivity` that hosts the prompt.
 
-The prompt runs in that helper activity, so the current activity does not need to be a `FragmentActivity`. It works with `UnityPlayerActivity`, `UnityPlayerGameActivity`, and with Unity embedded in another Android app. A Gradle post-process step adds `android.useAndroidX=true` to `gradle.properties` when it is missing.
+The prompt runs in that helper activity, so the current activity does not need to be a `FragmentActivity`. It works with `UnityPlayerActivity`, `UnityPlayerGameActivity`, and with Unity embedded in another Android app. Unity 6 already sets `android.useAndroidX=true` in the generated `gradle.properties`, and a Gradle post-process step adds it if a custom template dropped it. An app that embeds Unity must set it in its own root `gradle.properties`; without it the Gradle build stops with an AndroidX error naming `androidx.biometric`.
+
+Use IL2CPP on Android. The package has no backend-specific code and builds with Mono too, but Unity's Mono backend only builds ARMv7, and Google Play requires ARM64.
 
 ## 🚀 Quick start
 

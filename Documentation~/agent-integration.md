@@ -14,7 +14,7 @@ Check each one and stop with a clear message if it fails. Do not work around a f
 | iOS target | iOS Build Support module installed, iOS 13 or newer | Unity Hub modules, Player Settings |
 | Android target | Android Build Support module installed | Unity Hub modules |
 | Android minimum API | 23 or newer for biometrics (the package builds at 22, biometrics need 23) | Player Settings, Other Settings, Minimum API Level |
-| Scripting backend | IL2CPP: iOS always uses it, and it is what the repo's example project builds on Android | Player Settings, Other Settings |
+| Scripting backend | iOS: IL2CPP, the only backend Unity has for iOS. Android: IL2CPP for ARM64. The package has no backend-specific code and a Mono player builds, but Unity's Mono backend only builds ARMv7, and Google Play requires 64-bit | Player Settings, Other Settings |
 
 If the project targets only one platform, the other platform's checks do not apply. Ask the developer which platforms ship only when the project files do not make it clear.
 
@@ -39,7 +39,7 @@ Do not repeat any of this in the project.
 | Platform | Done by the package |
 | --- | --- |
 | Android | `Plugins/Android/UnityBiometrics.androidlib` declares the `android.permission.USE_BIOMETRIC` permission, the `androidx.biometric:biometric:1.1.0` and `androidx.appcompat:appcompat:1.2.0` dependencies, and a transparent `com.unitybiometrics.BiometricsActivity` that hosts the prompt |
-| Android | A Gradle post-process step (`IPostGenerateGradleAndroidProject`) appends `android.useAndroidX=true` to `gradle.properties` when no such line exists |
+| Android | Unity 6 already writes `android.useAndroidX=true` to the generated `gradle.properties`; a Gradle post-process step (`IPostGenerateGradleAndroidProject`) appends it only when no such line exists, for example with a custom `gradleTemplate.properties` that drops it |
 | iOS | `Plugins/iOS/UBBiometrics.mm` is compiled with ARC and linked against `LocalAuthentication` and `Security` through its import settings |
 | iOS | A post-process step (`IPostprocessBuildWithReport`) adds `NSFaceIDUsageDescription` to the generated `Info.plist` when the key is missing |
 
@@ -56,7 +56,7 @@ The step finds the asset anywhere in the project (`t:BiometricsSettings`); with 
 When Unity is embedded in a native host app, the post-process steps only edit Unity's generated project. The host app must add these itself:
 
 - iOS host: `NSFaceIDUsageDescription` in the host app's `Info.plist`. Without it iOS terminates the app the first time Face ID is evaluated.
-- Android host: the `android.useAndroidX=true` flag lives in the Unity-generated `gradle.properties`, which a host build does not use. Make sure the host's own Gradle build has AndroidX enabled. The permission, the dependencies and the helper activity come with the package's Android library.
+- Android host: `android.useAndroidX=true` must be in the host build's own root `gradle.properties`. The Unity-generated `gradle.properties` is not used by a host build, and without the flag the build fails at `checkReleaseDuplicateClasses` ("contains AndroidX dependencies, but the `android.useAndroidX` property is not enabled"), naming `androidx.biometric:biometric`. The permission, the dependencies and the helper activity come with the package's Android library.
 
 ## 4. Minimal correct usage
 
@@ -213,11 +213,11 @@ Run each item and report the result of each one, with the command or Unity actio
 1. The package resolved: `Packages/manifest.json` has the entry and the Editor shows no package errors.
 2. The project compiles in the Editor with no new errors or warnings from the new code.
 3. A play-mode or edit-mode run of the new flow with the stub backend, covering success, `Fallback`, one other failure (set `NextResult`) and the unavailable path (set `Availability`).
-4. An Android player build succeeds (Android Build Support installed, minimum API 23 or newer, IL2CPP), and the merged manifest of the built project contains `android.permission.USE_BIOMETRIC`.
+4. An Android player build succeeds (Android Build Support installed, minimum API 23 or newer, IL2CPP with ARM64), and the merged manifest of the built project contains `android.permission.USE_BIOMETRIC`.
 5. An iOS player build succeeds, and the generated Xcode project's `Info.plist` contains `NSFaceIDUsageDescription` with the intended text.
 6. Every call site has a working non-biometric path.
 
-Cannot be verified without a device or simulator, and must be reported as such: the real system prompt, a real enrollment change invalidating a key, lockout and timeout behaviour, Face ID permission denial, and `Unsupported` on Android 9 and 10. The package's author has run it on one iPhone 12; the Android side has not been run on a device yet. To try it, use the iOS Simulator (Features, Face ID, Enrolled, then Matching or Non-matching Face during a prompt) or an Android emulator with a PIN and a fingerprint set (`adb -e emu finger touch 1` during a prompt).
+Cannot be verified without a device or simulator, and must be reported as such: the real system prompt, a real enrollment change invalidating a key, lockout and timeout behaviour, Face ID permission denial, and `Unsupported` on Android 9 and 10. The package's author has run it on one iPhone 12. On Android the example project has been built into an APK (IL2CPP ARM64 and Mono ARMv7) but not run on a device or emulator yet. To try it, use the iOS Simulator (Features, Face ID, Enrolled, then Matching or Non-matching Face during a prompt) or an Android emulator with a PIN and a fingerprint set (`adb -e emu finger touch 1` during a prompt).
 
 ## 8. Sources to read when in doubt
 
