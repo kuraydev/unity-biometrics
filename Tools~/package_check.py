@@ -164,6 +164,16 @@ def check():
         errors.append("package.json name must be " + PACKAGE_NAME)
     if not re.match(r"^\d+\.\d+\.\d+$", manifest.get("version", "")):
         errors.append("package.json version must be semver")
+    version = manifest.get("version", "")
+    changelog = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
+    releases = re.findall(r"^## (\d+\.\d+\.\d+)", changelog, re.MULTILINE)
+    if not releases or releases[0] != version:
+        errors.append("CHANGELOG.md newest release must be " + version)
+    for doc in ("README.md", os.path.join("Documentation~", "agent-integration.md")):
+        text = open(os.path.join(ROOT, doc), encoding="utf-8").read()
+        for pin in re.findall(r"unity-biometrics\.git#v([^\"'\s]+)", text):
+            if pin != version:
+                errors.append(doc + " pins v" + pin + " but package.json is " + version)
     for sample in manifest.get("samples", []):
         if not os.path.isdir(os.path.join(ROOT, sample["path"])):
             errors.append("sample path missing: " + sample["path"])
