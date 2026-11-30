@@ -284,7 +284,8 @@ Package Manager → Biometrics → Samples → **Biometrics Demo** → Import. A
 - While a prompt is on screen the ring pulses and **Cancel prompt** calls `Biometrics.Cancel()`.
 - The key card creates, checks, uses and deletes an enrollment-bound key and shows its status.
 - **History** opens a bottom sheet with every call and its typed result.
-- Android follows the system light or dark theme. Unity does not expose the iOS appearance, so the moon / sun button switches themes and remembers the choice.
+- It follows the system light or dark appearance on iOS and Android until you tap the moon / sun button, which switches themes and remembers the choice.
+- It honours reduced motion (iOS Reduce Motion, Android animator duration scale 0): the prompt halo holds still and the press, result and sheet animations snap. A small `Plugins/iOS/BiometricsDemoSystem.mm` in the sample reads the iOS settings; the package runtime does not include it.
 
 The screen is `Resources/BiometricsDemo/BiometricsDemo.uxml` and `BiometricsDemo.uss`, set in Inter and JetBrains Mono (SIL Open Font License, licence files next to the fonts). The display logic lives in `BiometricsDemoModel.cs`, which has no Unity dependency.
 

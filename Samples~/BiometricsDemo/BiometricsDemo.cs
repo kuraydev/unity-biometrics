@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using UnityBiometrics;
@@ -78,6 +79,7 @@ public sealed class BiometricsDemo : MonoBehaviour
     int logVersion;
     int listVersion = -1;
     bool dark;
+    bool reduceMotion;
     bool historyOpen;
     Vector4? insetsOverride;
 
@@ -91,6 +93,16 @@ public sealed class BiometricsDemo : MonoBehaviour
         {
             insetsOverride = value;
             ApplyInsets();
+        }
+    }
+
+    public bool ReduceMotion
+    {
+        get => reduceMotion;
+        set
+        {
+            reduceMotion = value;
+            ApplyMotion();
         }
     }
 
@@ -122,7 +134,9 @@ public sealed class BiometricsDemo : MonoBehaviour
         host.SetActive(true);
         Bind(document.rootVisualElement);
         dark = PlayerPrefs.HasKey(ThemeKey) ? PlayerPrefs.GetInt(ThemeKey) == 1 : SystemPrefersDark();
+        reduceMotion = SystemReducesMotion();
         ApplyTheme();
+        ApplyMotion();
         Render();
     }
 
@@ -139,7 +153,10 @@ public sealed class BiometricsDemo : MonoBehaviour
 
     void OnApplicationFocus(bool focused)
     {
-        if (!focused || root == null || PlayerPrefs.HasKey(ThemeKey)) return;
+        if (!focused || root == null) return;
+        var motion = SystemReducesMotion();
+        if (motion != reduceMotion) ReduceMotion = motion;
+        if (PlayerPrefs.HasKey(ThemeKey)) return;
         var system = SystemPrefersDark();
         if (system != dark) Dark = system;
     }
@@ -393,6 +410,17 @@ public sealed class BiometricsDemo : MonoBehaviour
         SetIcon(themeIcon, dark ? "sun" : "moon");
     }
 
+    void ApplyMotion()
+    {
+        if (root == null) return;
+        root.EnableInClassList("reduce-motion", reduceMotion);
+        if (haloLoop != null || halo.ClassListContains("halo-still"))
+        {
+            SetHalo(false);
+            SetHalo(true);
+        }
+    }
+
     void ApplyInsets()
     {
         if (root == null || root.panel == null) return;
@@ -476,6 +504,7 @@ public sealed class BiometricsDemo : MonoBehaviour
         if (auth != null && auth != popped && !model.PromptOnScreen)
         {
             popped = auth;
+            if (reduceMotion) return;
             glyph.AddToClassList("pop-start");
             glyph.schedule.Execute(() => glyph.RemoveFromClassList("pop-start")).StartingIn(FrameDelayMs);
         }
@@ -581,6 +610,8 @@ public sealed class BiometricsDemo : MonoBehaviour
 
     void SetHalo(bool on)
     {
+        if (reduceMotion || !on) halo.EnableInClassList("halo-still", on && reduceMotion);
+        if (reduceMotion) on = false;
         if (on && haloLoop == null)
         {
             haloLoop = halo.schedule.Execute(PulseHalo).Every(HaloPeriodMs);
@@ -630,9 +661,57 @@ public sealed class BiometricsDemo : MonoBehaviour
         return DotClasses[(int)tone];
     }
 
+#if UNITY_IOS && !UNITY_EDITOR
+    [DllImport("__Internal")]
+    static extern int BiometricsDemo_PrefersDark();
+
+    [DllImport("__Internal")]
+    static extern int BiometricsDemo_ReduceMotion();
+#endif
+
+    static bool SystemReducesMotion()
+    {
+#if UNITY_IOS && !UNITY_EDITOR
+        try
+        {
+            return BiometricsDemo_ReduceMotion() != 0;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+            using (var resolver = activity.Call<AndroidJavaObject>("getContentResolver"))
+            using (var global = new AndroidJavaClass("android.provider.Settings$Global"))
+            {
+                return global.CallStatic<float>("getFloat", resolver, "animator_duration_scale", 1f) == 0f;
+            }
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+#else
+        return false;
+#endif
+    }
+
     static bool SystemPrefersDark()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR
+        try
+        {
+            return BiometricsDemo_PrefersDark() != 0;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+#elif UNITY_ANDROID && !UNITY_EDITOR
         try
         {
             using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))

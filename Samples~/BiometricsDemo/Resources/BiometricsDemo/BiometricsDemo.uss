@@ -734,3 +734,22 @@ Label {
 .bio-root .sh-empty {
     -unity-text-align: middle-center;
 }
+
+.bio-root.reduce-motion .pill,
+.bio-root.reduce-motion .ring,
+.bio-root.reduce-motion .glyph,
+.bio-root.reduce-motion .cancel,
+.bio-root.reduce-motion .kb,
+.bio-root.reduce-motion .sheet {
+    transition-duration: 0s;
+}
+
+.bio-root.reduce-motion .ring:active {
+    scale: 1 1;
+}
+
+.halo.halo-still {
+    opacity: 0.55;
+    scale: 1 1;
+    transition-duration: 0s;
+}

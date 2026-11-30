@@ -9,6 +9,7 @@ A ready-to-build Unity project that shows the real Face ID, Touch ID and Biometr
 3. iOS: pick your signing team in Player Settings first. The `NSFaceIDUsageDescription` key is added to `Info.plist` by the package's post-process step.
 4. Android: the bundle id is `com.unitybiometrics.example`, minimum API 25, IL2CPP, ARM64.
 5. Or use the **Biometrics Example** menu (**Build iOS** / **Build Android**), which writes to `Build/`. Set `BIOMETRICS_EXAMPLE_TEAM` to your Apple team id to sign the iOS build automatically.
+6. **Export Android Project** writes a Gradle project to `Build/AndroidProject` (IL2CPP, ARM64); **Export Android Project (Mono)** writes `Build/AndroidProjectMono` (Mono, ARMv7, because Unity's Mono backend has no ARM64 Android build). Both restore the Player Settings afterwards. Set `BIOMETRICS_EXAMPLE_STRIPPING` (for example `High`) to export with another managed stripping level. From the repository root, `bash Tools~/build-android-export.sh Example~/Build/AndroidProject` builds an exported project with its own Android SDK, NDK and Gradle under `.build`.
 
 ## What to try
 
@@ -18,7 +19,8 @@ A ready-to-build Unity project that shows the real Face ID, Touch ID and Biometr
 - **Cancel prompt** replaces the options while a prompt is on screen and dismisses it.
 - **Create**, **Status**, **Use key**, **Delete**: an enrollment-bound key. Enrol another face or fingerprint, then tap **Status** to see it invalidated.
 - **History** opens every result in a bottom sheet; the row under the key card shows the latest one.
-- **The moon / sun button** switches light and dark. Android starts in the system theme; iOS starts light because Unity does not expose the iOS appearance.
+- **The moon / sun button** switches light and dark. Until you tap it, the screen follows the system appearance on iOS and Android.
+- **Reduced motion**: with iOS Reduce Motion on, or the Android animator duration scale off, the halo holds still and transitions snap.
 
 ## Screens without a device
 

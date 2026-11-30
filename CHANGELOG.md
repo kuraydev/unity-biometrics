@@ -12,6 +12,6 @@
 - iOS: LocalAuthentication plugin with the `UB` symbol prefix, enrollment snapshot in the Keychain, `NSFaceIDUsageDescription` post-process step, `LAErrorInvalidContext` mapped to `Cancelled`.
 - Android: `BiometricPrompt` hosted in the package's own transparent activity in the `com.unitybiometrics` Java package, Keystore key invalidated by biometric enrollment. The negative button resolves `Fallback` with a `FallbackLabel` and `Cancelled` with a `CancelLabel` or none. Android 9 and 10 resolve `Unsupported` for `Strength = Strong` with `AllowDeviceCredential`.
 - Editor and unsupported platforms: configurable stub backend.
-- Biometrics Demo sample: a UI Toolkit screen with one biometric ring that shows the latest result, weak and passcode options, an enrollment-key card, a history sheet, light and dark themes, and Inter / JetBrains Mono fonts (OFL). It needs the UI Elements module.
+- Biometrics Demo sample: a UI Toolkit screen with one biometric ring that shows the latest result, weak and passcode options, an enrollment-key card, a history sheet, light and dark themes that follow the system appearance until toggled, reduced-motion support, and Inter / JetBrains Mono fonts (OFL). It needs the UI Elements module.
 - Example project in `Example~` that links the demo sample and adds **Capture Screens** and **Capture Motion** menus.
 - Agent integration: an "Integrate with an AI agent" README section, `Documentation~/agent-integration.md`, `llms.txt` and `AGENTS.md`.
