@@ -134,6 +134,7 @@ namespace UnityBiometrics.Demo
             {
                 case BiometricFailureReason.Cancelled: return "Prompt cancelled";
                 case BiometricFailureReason.Fallback: return "User chose fallback";
+                case BiometricFailureReason.Failed: return "Not recognised";
                 case BiometricFailureReason.Lockout: return "Biometrics locked out";
                 case BiometricFailureReason.Unavailable: return "Biometrics unavailable";
                 case BiometricFailureReason.Unsupported: return "Not supported here";

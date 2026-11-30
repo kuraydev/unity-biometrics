@@ -123,6 +123,8 @@ static UBBiometricsOutcome *UBFailureFromError(NSError *error)
       return UBFailure(@"cancelled", message);
     case LAErrorUserFallback:
       return UBFailure(@"fallback", message);
+    case LAErrorAuthenticationFailed:
+      return UBFailure(@"failed", message);
     case LAErrorBiometryLockout:
       return UBFailure(@"lockout", message);
     case LAErrorBiometryNotAvailable:

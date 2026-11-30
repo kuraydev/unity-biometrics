@@ -113,7 +113,7 @@ Enums:
 
 - `BiometryType`: `None`, `FaceID`, `TouchID`, `OpticID`, `Fingerprint`, `Face`, `Iris`, `Multiple`.
 - `AvailabilityReason`: `NotEnrolled`, `NoHardware`, `Lockout`, `WeakOnly`, `Unknown`.
-- `BiometricFailureReason`: `Cancelled`, `Fallback`, `Lockout`, `Unavailable`, `Unsupported`, `Timeout`, `Busy`, `Error`.
+- `BiometricFailureReason`: `Cancelled`, `Fallback`, `Failed`, `Lockout`, `Unavailable`, `Unsupported`, `Timeout`, `Busy`, `Error`.
 - `EnrollmentKeyStatus`: `Valid`, `Missing`, `Invalidated`, `Unavailable`.
 
 ## 5. Decision rules
@@ -128,6 +128,7 @@ Enums:
 | --- | --- |
 | `Cancelled` | Stay put; the user, the system, the app going to the background, `Cancel()` or a key deletion ended the prompt |
 | `Fallback` | The user tapped `FallbackLabel`; open the app's own alternative |
+| `Failed` | iOS only: the face or finger was not recognised and the prompt closed; let the user try again or offer the fallback |
 | `Lockout` | Too many failed attempts; offer the fallback |
 | `Unavailable` | No hardware, nothing enrolled, Face ID denied for the app; offer the fallback |
 | `Unsupported` | See below; change the options or offer the fallback |

@@ -56,6 +56,7 @@ namespace UnityBiometrics.Tests
 
         [TestCase("cancelled", BiometricFailureReason.Cancelled)]
         [TestCase("fallback", BiometricFailureReason.Fallback)]
+        [TestCase("failed", BiometricFailureReason.Failed)]
         [TestCase("lockout", BiometricFailureReason.Lockout)]
         [TestCase("unavailable", BiometricFailureReason.Unavailable)]
         [TestCase("unsupported", BiometricFailureReason.Unsupported)]

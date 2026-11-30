@@ -86,6 +86,7 @@ namespace UnityBiometrics.Tests
         [TestCase(BiometricFailureReason.Fallback, DemoRing.Neutral, "dash")]
         [TestCase(BiometricFailureReason.Timeout, DemoRing.Warn, "clock")]
         [TestCase(BiometricFailureReason.Busy, DemoRing.Warn, "clock")]
+        [TestCase(BiometricFailureReason.Failed, DemoRing.Bad, "x")]
         [TestCase(BiometricFailureReason.Unavailable, DemoRing.Bad, "x")]
         [TestCase(BiometricFailureReason.Error, DemoRing.Bad, "x")]
         public void FailureReasonsPickToneAndGlyph(BiometricFailureReason reason, DemoRing ring, string glyph)

@@ -33,6 +33,7 @@ namespace UnityBiometrics
     {
         Cancelled,
         Fallback,
+        Failed,
         Lockout,
         Unavailable,
         Unsupported,

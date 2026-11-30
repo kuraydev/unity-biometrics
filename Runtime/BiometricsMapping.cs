@@ -45,6 +45,7 @@ namespace UnityBiometrics
             {
                 case "cancelled": return BiometricFailureReason.Cancelled;
                 case "fallback": return BiometricFailureReason.Fallback;
+                case "failed": return BiometricFailureReason.Failed;
                 case "lockout": return BiometricFailureReason.Lockout;
                 case "unavailable": return BiometricFailureReason.Unavailable;
                 case "unsupported": return BiometricFailureReason.Unsupported;

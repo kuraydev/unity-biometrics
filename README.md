@@ -31,7 +31,7 @@
 
 Native biometric prompts are two different APIs with different failure vocabularies. This package gives Unity one small async surface over both:
 
-1. One `Task` per call that always completes, with the same eight failure reasons on both platforms, so a game branches on `Reason` instead of parsing platform errors.
+1. One `Task` per call that always completes, with the same nine failure reasons on both platforms, so a game branches on `Reason` instead of parsing platform errors.
 2. Enrollment-bound keys, so a quick-unlock switch can turn itself off when someone adds a face or fingerprint after it was set up.
 3. A stub backend, so the same code runs in the Editor.
 
@@ -183,6 +183,7 @@ On Android `BiometryType` comes from the device's hardware features; `Multiple` 
 | --- | --- |
 | `Cancelled` | The user or system dismissed the prompt, the app went to the background, `Cancel()` was called, or the key was deleted while its prompt was open |
 | `Fallback` | The user tapped `FallbackLabel` |
+| `Failed` | iOS: the face or finger was not recognised and the prompt closed. Android never returns it: a mismatch keeps the prompt open, and repeated mismatches end in `Lockout` |
 | `Lockout` | Too many failed attempts (temporary or permanent) |
 | `Unavailable` | No hardware, nothing enrolled, Face ID denied for the app, the requested authenticators cannot be used right now |
 | `Unsupported` | Android 9 and 10 cannot show strong biometrics together with the device credential |

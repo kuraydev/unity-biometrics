@@ -29,6 +29,7 @@ public class PromptErrorsTest {
     assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL, true));
     assertEquals("unavailable", PromptErrors.reasonFor(BiometricPrompt.ERROR_SECURITY_UPDATE_REQUIRED, true));
     assertEquals("error", PromptErrors.reasonFor(BiometricPrompt.ERROR_VENDOR, true));
+    assertEquals("error", PromptErrors.reasonFor(BiometricPrompt.ERROR_UNABLE_TO_PROCESS, true));
     assertEquals("error", PromptErrors.reasonFor(-42, true));
   }
 
