@@ -102,6 +102,14 @@ namespace UnityEngine
         }
     }
 
+    public static class AndroidJNI
+    {
+        public static int AttachCurrentThread()
+        {
+            return 0;
+        }
+    }
+
     public class AndroidJavaProxy
     {
         public AndroidJavaProxy(string javaInterface)

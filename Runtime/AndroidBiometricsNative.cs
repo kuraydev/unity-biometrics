@@ -41,6 +41,7 @@ namespace UnityBiometrics
 
         static void Call(string method, params object[] args)
         {
+            AndroidJNI.AttachCurrentThread();
             using (var bridge = new AndroidJavaClass(BridgeClass))
             {
                 bridge.CallStatic(method, args);
