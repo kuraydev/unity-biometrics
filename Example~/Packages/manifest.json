@@ -1,8 +1,12 @@
 {
   "dependencies": {
-    "com.unitybiometrics": "file:../..",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.imgui": "1.0.0",
-    "com.unity.modules.uielements": "1.0.0"
-  }
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.test-framework": "1.6.0",
+    "com.unitybiometrics": "file:../.."
+  },
+  "testables": [
+    "com.unitybiometrics"
+  ]
 }

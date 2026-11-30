@@ -304,7 +304,11 @@ The package's own checks run with `bash Tools~/verify.sh`:
 - the C# code compiles for iOS and Android against small Unity API stubs, and the NUnit tests in `Tests/Editor` pass on .NET,
 - the Android library builds with AGP 8.3 (Unity 6) and AGP 7.4, and its JUnit tests pass.
 
-`Tools~/package_check.py --write` creates `.meta` files for new assets. In a Unity project, the tests in `Tests/Editor` also run in the Test Runner once the package is listed under `testables`.
+`Tools~/package_check.py --write` creates `.meta` files for new assets. The example project lists the package under `testables`, so the tests in `Tests/Editor` run in the Unity Test Runner (EditMode) when `Example~` is open, or from the command line:
+
+```
+Unity -projectPath Example~ -runTests -testPlatform EditMode -testResults Build/editmode-results.xml
+```
 
 ## 📄 License
 
