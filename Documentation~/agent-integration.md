@@ -23,7 +23,7 @@ If the project targets only one platform, the other platform's checks do not app
 1. Open `Packages/manifest.json` and add this line to `dependencies`, keeping the JSON valid:
 
    ```json
-   "com.unitybiometrics": "https://github.com/kuraydev/unity-biometrics.git#v0.1.0"
+   "com.unitybiometrics": "https://github.com/kuraydev/unity-biometrics.git#v0.1.1"
    ```
 
    Use the tag that matches the release the developer wants. Without a `#` suffix Unity tracks the default branch. For a local checkout use `"com.unitybiometrics": "file:../path/to/unity-biometrics"`.

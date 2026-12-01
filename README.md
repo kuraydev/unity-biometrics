@@ -67,7 +67,7 @@ https://github.com/kuraydev/unity-biometrics.git
 Or in `Packages/manifest.json`:
 
 ```json
-"com.unitybiometrics": "https://github.com/kuraydev/unity-biometrics.git#v0.1.0"
+"com.unitybiometrics": "https://github.com/kuraydev/unity-biometrics.git#v0.1.1"
 ```
 
 | Requirement | Version |
