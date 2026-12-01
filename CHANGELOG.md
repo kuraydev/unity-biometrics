@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A key-bound `AuthenticateAsync` on an invalidated enrollment key now says "The enrollment key was invalidated by a biometric enrollment change" even after `GetEnrollmentKeyStatusAsync` has reported `Invalidated`, instead of "No enrollment key with this name". The reason stays `Error`. Android and iOS keep an invalidation marker until the key is created again or deleted.
+
 ## 0.1.0
 
 - First release. Package `com.unitybiometrics`, namespace and assemblies `UnityBiometrics`, Unity 6.

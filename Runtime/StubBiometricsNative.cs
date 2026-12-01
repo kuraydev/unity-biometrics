@@ -7,6 +7,8 @@ namespace UnityBiometrics
     {
         readonly object sync = new object();
         readonly Dictionary<string, EnrollmentKeyStatus> keys = new Dictionary<string, EnrollmentKeyStatus>();
+        readonly HashSet<string> invalidatedKeys = new HashSet<string>();
+        public const string InvalidatedMessage = "The enrollment key was invalidated by a biometric enrollment change";
         Action<NativeResult> pending;
         string pendingKey;
 
@@ -20,6 +22,7 @@ namespace UnityBiometrics
         {
             lock (sync)
             {
+                invalidatedKeys.Remove(keyName);
                 if (status == EnrollmentKeyStatus.Missing) keys.Remove(keyName);
                 else keys[keyName] = status;
             }
@@ -43,7 +46,10 @@ namespace UnityBiometrics
                 key = pendingKey;
                 pending = null;
                 pendingKey = null;
-                if (done != null && key != null && result != null && result.Success) keys[key] = EnrollmentKeyStatus.Valid;
+                if (done != null && key != null && result != null && result.Success) {
+                    keys[key] = EnrollmentKeyStatus.Valid;
+                    invalidatedKeys.Remove(key);
+                }
             }
             done?.Invoke(result);
         }
@@ -62,13 +68,17 @@ namespace UnityBiometrics
                 {
                     if (!keys.TryGetValue(prompt.EnrollmentKey, out var status))
                     {
-                        done(new NativeResult(false, "keyMissing", "No enrollment key with this name"));
+                        if (invalidatedKeys.Contains(prompt.EnrollmentKey))
+                            done(new NativeResult(false, "invalidated", InvalidatedMessage));
+                        else
+                            done(new NativeResult(false, "keyMissing", "No enrollment key with this name"));
                         return;
                     }
                     if (status == EnrollmentKeyStatus.Invalidated)
                     {
                         keys.Remove(prompt.EnrollmentKey);
-                        done(new NativeResult(false, "invalidated", "Biometric enrollment changed"));
+                        invalidatedKeys.Add(prompt.EnrollmentKey);
+                        done(new NativeResult(false, "invalidated", InvalidatedMessage));
                         return;
                     }
                 }
@@ -91,6 +101,7 @@ namespace UnityBiometrics
                 else if (current == EnrollmentKeyStatus.Invalidated)
                 {
                     keys.Remove(keyName);
+                    invalidatedKeys.Add(keyName);
                     status = "invalidated";
                 }
                 else if (current == EnrollmentKeyStatus.Unavailable) status = "unavailable";
@@ -105,6 +116,7 @@ namespace UnityBiometrics
             lock (sync)
             {
                 keys.Remove(keyName);
+                invalidatedKeys.Remove(keyName);
                 cancelPending = pendingKey == keyName;
             }
             if (cancelPending) CompletePending(new NativeResult(false, "cancelled", "Deleted"));
@@ -143,6 +155,7 @@ namespace UnityBiometrics
                     return;
                 }
                 if (keyName != null && NextResult != null && NextResult.Success) keys[keyName] = EnrollmentKeyStatus.Valid;
+                if (keyName != null && NextResult != null && NextResult.Success) invalidatedKeys.Remove(keyName);
             }
             done(NextResult);
         }

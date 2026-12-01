@@ -8,6 +8,8 @@ typedef void (*UBBiometricsStatusCallback)(int requestId, const char *status);
 
 static NSString *const UBKeychainAccount = @"policyDomainState";
 static NSString *const UBEnabledSuffix = @".enabled";
+static NSString *const UBInvalidatedSuffix = @".invalidated";
+static NSString *const UBInvalidatedMessage = @"The enrollment key was invalidated by a biometric enrollment change";
 static const LAPolicy UBBiometricPolicy = LAPolicyDeviceOwnerAuthenticationWithBiometrics;
 
 @interface UBBiometricsOutcome : NSObject
@@ -182,10 +184,27 @@ static BOOL UBWriteStoredState(NSString *keyName, NSData *state)
   return SecItemAdd((__bridge CFDictionaryRef)item, NULL) == errSecSuccess;
 }
 
+static NSString *UBInvalidatedDefaultsKey(NSString *keyName)
+{
+  return [keyName stringByAppendingString:UBInvalidatedSuffix];
+}
+
 static void UBClearKeyState(NSString *keyName)
 {
   SecItemDelete((__bridge CFDictionaryRef)UBKeychainQuery(keyName));
   [[NSUserDefaults standardUserDefaults] removeObjectForKey:UBEnabledDefaultsKey(keyName)];
+  [[NSUserDefaults standardUserDefaults] removeObjectForKey:UBInvalidatedDefaultsKey(keyName)];
+}
+
+static void UBInvalidateKeyState(NSString *keyName)
+{
+  UBClearKeyState(keyName);
+  [[NSUserDefaults standardUserDefaults] setBool:YES forKey:UBInvalidatedDefaultsKey(keyName)];
+}
+
+static BOOL UBInvalidatedFlag(NSString *keyName)
+{
+  return [[NSUserDefaults standardUserDefaults] boolForKey:UBInvalidatedDefaultsKey(keyName)];
 }
 
 static BOOL UBEnabledFlag(NSString *keyName)
@@ -372,7 +391,7 @@ static LAContext *UBMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
     changed = error.code == LAErrorBiometryNotEnrolled;
   }
   if (changed) {
-    UBClearKeyState(keyName);
+    UBInvalidateKeyState(keyName);
   }
   return changed;
 }
@@ -387,6 +406,7 @@ static LAContext *UBMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
       return UBFailure(@"error", @"Could not store the biometric enrollment state");
     }
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:UBEnabledDefaultsKey(keyName)];
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:UBInvalidatedDefaultsKey(keyName)];
     return UBSuccess();
   }
 }
@@ -448,7 +468,11 @@ static LAContext *UBMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
   NSData *stored = nil;
   if (keyBound) {
     if (!UBEnabledFlag(keyName)) {
-      completion(UBFailure(@"keyMissing", @"No enrollment key with this name"));
+      if (UBInvalidatedFlag(keyName)) {
+        completion(UBFailure(@"invalidated", UBInvalidatedMessage));
+      } else {
+        completion(UBFailure(@"keyMissing", @"No enrollment key with this name"));
+      }
       return;
     }
     OSStatus status = errSecSuccess;
@@ -457,8 +481,8 @@ static LAContext *UBMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
       if (status == errSecInteractionNotAllowed) {
         completion(UBFailure(@"error", @"The keychain is not accessible right now"));
       } else {
-        UBClearKeyState(keyName);
-        completion(UBFailure(@"invalidated", @"The stored biometric enrollment state is missing"));
+        UBInvalidateKeyState(keyName);
+        completion(UBFailure(@"invalidated", UBInvalidatedMessage));
       }
       return;
     }
@@ -471,8 +495,8 @@ static LAContext *UBMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
     if (error.code == LAErrorBiometryLockout) {
       completion(UBFailure(@"lockout", error.localizedDescription));
     } else if (keyBound && error.code == LAErrorBiometryNotEnrolled) {
-      UBClearKeyState(keyName);
-      completion(UBFailure(@"invalidated", @"Biometric enrollment changed"));
+      UBInvalidateKeyState(keyName);
+      completion(UBFailure(@"invalidated", UBInvalidatedMessage));
     } else {
       completion(UBFailure(@"unavailable", error.localizedDescription));
     }
@@ -481,8 +505,8 @@ static LAContext *UBMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
   if (keyBound) {
     NSData *current = UBDomainState(context);
     if (current != nil && ![current isEqualToData:stored]) {
-      UBClearKeyState(keyName);
-      completion(UBFailure(@"invalidated", @"Biometric enrollment changed"));
+      UBInvalidateKeyState(keyName);
+      completion(UBFailure(@"invalidated", UBInvalidatedMessage));
       return;
     }
   }
@@ -502,8 +526,8 @@ static LAContext *UBMakeContext(NSString *fallbackLabel, NSString *cancelLabel, 
                       if (keyBound) {
                         NSData *after = UBDomainState(context);
                         if (after == nil || ![after isEqualToData:stored]) {
-                          UBClearKeyState(keyName);
-                          completion(UBFailure(@"invalidated", @"Biometric enrollment changed"));
+                          UBInvalidateKeyState(keyName);
+                          completion(UBFailure(@"invalidated", UBInvalidatedMessage));
                           return;
                         }
                       }

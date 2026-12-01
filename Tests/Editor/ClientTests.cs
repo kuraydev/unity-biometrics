@@ -259,7 +259,28 @@ namespace UnityBiometrics.Tests
             var client = new BiometricsClient(stub);
             var result = Await(client.AuthenticateAsync(new AuthenticateOptions { Title = "Confirm", EnrollmentKey = Key }));
             Assert.AreEqual(BiometricFailureReason.Error, result.Reason);
-            StringAssert.Contains("enrollment changed", result.Message);
+            StringAssert.Contains("invalidated by a biometric enrollment change", result.Message);
+        }
+
+        [Test]
+        public void KeyBoundAuthenticateStillReportsInvalidationAfterStatusCheck()
+        {
+            var stub = new StubBiometricsNative();
+            var client = new BiometricsClient(stub);
+            Await(client.CreateEnrollmentKeyAsync(Key, Prompt));
+            stub.SetKeyStatus(Key, EnrollmentKeyStatus.Invalidated);
+            Assert.AreEqual(EnrollmentKeyStatus.Invalidated, Await(client.GetEnrollmentKeyStatusAsync(Key)));
+            var options = new AuthenticateOptions { Title = "Confirm", EnrollmentKey = Key };
+            var result = Await(client.AuthenticateAsync(options));
+            Assert.AreEqual(BiometricFailureReason.Error, result.Reason);
+            StringAssert.Contains("invalidated by a biometric enrollment change", result.Message);
+            Assert.AreEqual(result.Message, Await(client.AuthenticateAsync(options)).Message);
+            Assert.IsTrue(Await(client.CreateEnrollmentKeyAsync(Key, Prompt)).Success);
+            Assert.IsTrue(Await(client.AuthenticateAsync(options)).Success);
+            stub.SetKeyStatus(Key, EnrollmentKeyStatus.Invalidated);
+            Await(client.GetEnrollmentKeyStatusAsync(Key));
+            Await(client.DeleteEnrollmentKeyAsync(Key));
+            StringAssert.Contains("No enrollment key", Await(client.AuthenticateAsync(options)).Message);
         }
 
         [Test]

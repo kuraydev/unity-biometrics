@@ -33,6 +33,7 @@ public final class Biometrics {
 
   static final String PREF_ENABLED = "enabled";
   static final String PREF_ALIAS = "keyAlias";
+  static final String PREF_INVALIDATED = "invalidated";
   static final String ALIAS_SUFFIX = ".key.";
   private static final String KEYSTORE = "AndroidKeyStore";
   private static final String TRANSFORMATION = "AES/GCM/NoPadding";
@@ -202,7 +203,12 @@ public final class Biometrics {
   private static void clearKeyState(Context context, String keyName) {
     SharedPreferences prefs = prefs(context, keyName);
     deleteKey(prefs.getString(PREF_ALIAS, null));
-    prefs.edit().remove(PREF_ENABLED).remove(PREF_ALIAS).commit();
+    prefs.edit().remove(PREF_ENABLED).remove(PREF_ALIAS).remove(PREF_INVALIDATED).commit();
+  }
+
+  private static void invalidateKeyState(Context context, String keyName) {
+    clearKeyState(context, keyName);
+    prefs(context, keyName).edit().putBoolean(PREF_INVALIDATED, true).commit();
   }
 
   private static String biometryType(Context context, boolean hasHardware) {
@@ -292,14 +298,14 @@ public final class Biometrics {
     try {
       SecretKey key = loadKey(alias);
       if (key == null) {
-        clearKeyState(context, keyName);
+        invalidateKeyState(context, keyName);
         return false;
       }
       encryptCipher(key);
       return true;
     } catch (Exception error) {
       if (KeyErrors.isInvalidation(error)) {
-        clearKeyState(context, keyName);
+        invalidateKeyState(context, keyName);
         return false;
       }
       return true;
@@ -426,15 +432,16 @@ public final class Biometrics {
   private static void prepareKeyBound(Context context, Session current, String keyName) throws Exception {
     SharedPreferences prefs = prefs(context, keyName);
     if (!prefs.getBoolean(PREF_ENABLED, false)) {
-      finish(current, failure("keyMissing", "No enrollment key with this name"));
+      boolean invalidated = prefs.getBoolean(PREF_INVALIDATED, false);
+      finish(current, failure(invalidated ? "invalidated" : "keyMissing", KeyErrors.missingKeyMessage(invalidated)));
       return;
     }
     String alias = prefs.getString(PREF_ALIAS, null);
     try {
       SecretKey key = alias == null ? null : loadKey(alias);
       if (key == null) {
-        clearKeyState(context, keyName);
-        finish(current, failure("invalidated", "The enrollment key is missing from the keystore"));
+        invalidateKeyState(context, keyName);
+        finish(current, failure("invalidated", KeyErrors.INVALIDATED_MESSAGE));
         return;
       }
       current.cipher = encryptCipher(key);
@@ -442,14 +449,14 @@ public final class Biometrics {
       if (!KeyErrors.isInvalidation(keyError)) {
         throw keyError;
       }
-      clearKeyState(context, keyName);
-      finish(current, failure("invalidated", "Biometric enrollment changed"));
+      invalidateKeyState(context, keyName);
+      finish(current, failure("invalidated", KeyErrors.INVALIDATED_MESSAGE));
       return;
     }
     int status = BiometricManager.from(context).canAuthenticate(STRONG);
     if (status == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) {
-      clearKeyState(context, keyName);
-      finish(current, failure("invalidated", "Biometric enrollment changed"));
+      invalidateKeyState(context, keyName);
+      finish(current, failure("invalidated", KeyErrors.INVALIDATED_MESSAGE));
       return;
     }
     if (status != BiometricManager.BIOMETRIC_SUCCESS) {
@@ -659,8 +666,8 @@ public final class Biometrics {
             cipher.doFinal(PROOF);
           } catch (Exception error) {
             if (!current.creating && current.keyName != null && context != null && KeyErrors.isInvalidation(error)) {
-              clearKeyState(context, current.keyName);
-              finish(current, failure("invalidated", "Biometric enrollment changed"));
+              invalidateKeyState(context, current.keyName);
+              finish(current, failure("invalidated", KeyErrors.INVALIDATED_MESSAGE));
               return;
             }
             finish(current, failure("error", describe(error)));
@@ -679,6 +686,7 @@ public final class Biometrics {
             String previous = prefs.getString(PREF_ALIAS, null);
             saved[0] = prefs.edit()
                 .putBoolean(PREF_ENABLED, true)
+                .remove(PREF_INVALIDATED)
                 .putString(PREF_ALIAS, current.newAlias)
                 .commit();
             if (saved[0]) {
